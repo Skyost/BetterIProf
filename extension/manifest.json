@@ -1,0 +1,60 @@
+{
+  "manifest_version": 3,
+  "name": "Better I-Prof",
+  "description": "Un coup de crayon sur I-Prof. Retrouvez vos rubriques dans une interface claire ou sombre et revenez au look de 2003 en un clic.",
+  "icons": {
+    "16": "icons/16.png",
+    "32": "icons/32.png",
+    "48": "icons/48.png",
+    "96": "icons/96.png",
+    "128": "icons/128.png"
+  },
+  "action": {
+    "default_title": "Better I-Prof",
+    "default_popup": "popup.html"
+  },
+  "permissions": ["storage"],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*.ac-normandie.fr/iprof/*",
+        "https://*.ac-rouen.fr/iprof/*",
+        "https://*.ac-caen.fr/iprof/*",
+        "https://*.ac-aix-marseille.fr/iprof/*",
+        "https://*.ac-amiens.fr/iprof/*",
+        "https://*.ac-besancon.fr/iprof/*",
+        "https://*.ac-bordeaux.fr/iprof/*",
+        "https://*.ac-clermont.fr/iprof/*",
+        "https://*.ac-corse.fr/iprof/*",
+        "https://*.ac-creteil.fr/iprof/*",
+        "https://*.ac-dijon.fr/iprof/*",
+        "https://*.ac-grenoble.fr/iprof/*",
+        "https://*.ac-guadeloupe.fr/iprof/*",
+        "https://*.ac-guyane.fr/iprof/*",
+        "https://*.ac-lille.fr/iprof/*",
+        "https://*.ac-limoges.fr/iprof/*",
+        "https://*.ac-lyon.fr/iprof/*",
+        "https://*.ac-martinique.fr/iprof/*",
+        "https://*.ac-mayotte.fr/iprof/*",
+        "https://*.ac-montpellier.fr/iprof/*",
+        "https://*.ac-nancy-metz.fr/iprof/*",
+        "https://*.ac-nantes.fr/iprof/*",
+        "https://*.ac-nice.fr/iprof/*",
+        "https://*.ac-orleans-tours.fr/iprof/*",
+        "https://*.ac-paris.fr/iprof/*",
+        "https://*.ac-poitiers.fr/iprof/*",
+        "https://*.ac-reims.fr/iprof/*",
+        "https://*.ac-rennes.fr/iprof/*",
+        "https://*.ac-reunion.fr/iprof/*",
+        "https://*.ac-strasbourg.fr/iprof/*",
+        "https://*.ac-toulouse.fr/iprof/*",
+        "https://*.ac-versailles.fr/iprof/*",
+        "https://iprof.adc.education.fr/iprof/*"
+      ],
+      "all_frames": true,
+      "run_at": "document_end",
+      "css": ["content.css"],
+      "js": ["content.js"]
+    }
+  ]
+}

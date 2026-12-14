@@ -1,0 +1,138 @@
+@font-face {
+  font-family: 'BIP Sans';
+  font-style: normal;
+  font-weight: 100 1000;
+  font-display: swap;
+  src: url('data:font/woff2;base64,BIP_font') format('woff2');
+}
+
+$font: 'BIP Sans', system-ui, sans-serif;
+$desk: url('data:image/svg+xml;base64,BIP_desk');
+$logo: url('data:image/svg+xml;base64,BIP_logo');
+
+@mixin night {
+  color-scheme: dark;
+  --bip-bg: #151724;
+  --bip-surface: #202335;
+  --bip-ink: #f2f1ff;
+  --bip-copy: #c2c7df;
+  --bip-line: #3a3f57;
+  --bip-strong: #858cae;
+  --bip-accent: #bbb6ff;
+  --bip-wash: #343455;
+  --bip-paper: #2b2c52;
+  --bip-grid: #3a3b67;
+  --bip-ring: #ffd454;
+}
+
+// Shared scale. Every radius, text size and weight in the stylesheets comes from here.
+@mixin scale {
+  --bip-radius-sm: .4rem;
+  --bip-radius: .6rem;
+  --bip-radius-lg: 1rem;
+  --bip-text-xs: .8rem;
+  --bip-text-sm: .86rem;
+  --bip-text-md: .93rem;
+  --bip-text-lg: 1.1rem;
+  // The primary action and the selected item share one colour in both themes.
+  --bip-primary: #5146d2;
+  --bip-primary-hover: #3a319f;
+  --bip-on-primary: #fff;
+}
+
+@mixin colors {
+  @include scale;
+  color-scheme: light;
+  --bip-bg: #f6f7fc;
+  --bip-surface: #fff;
+  --bip-ink: #1d2143;
+  --bip-copy: #505873;
+  --bip-line: #dfe2ef;
+  --bip-strong: #7881a1;
+  --bip-accent: #5043ce;
+  --bip-wash: #eeecff;
+  --bip-paper: #e8e7ff;
+  --bip-grid: #d9d8fa;
+  --bip-ring: #3724c2;
+
+  &[data-bip='dark'] {
+    @include night;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    &[data-bip='system'] {
+      @include night;
+    }
+  }
+}
+
+@mixin notebook {
+  background:
+    linear-gradient(90deg, var(--bip-grid) 1px, transparent 1px) center / 24px 24px,
+    linear-gradient(var(--bip-grid) 1px, transparent 1px) center / 24px 24px,
+    var(--bip-paper);
+}
+
+@mixin focus {
+  outline: 3px solid var(--bip-ring) !important;
+  outline-offset: 3px !important;
+
+  @media (forced-colors: active) {
+    outline-color: Highlight !important;
+  }
+}
+
+// A heading above a block of content: notifications, services, notation, reports.
+@mixin section-title {
+  display: block;
+  margin: 0 0 .6rem;
+  color: var(--bip-ink) !important;
+  font-size: var(--bip-text-lg) !important;
+  font-weight: 750;
+  letter-spacing: -.02em;
+  text-align: left;
+}
+
+// "Aucun enregistrement", "Ce service n'est pas activé"…
+@mixin empty-state {
+  padding: 1.25rem 1rem;
+  border-radius: var(--bip-radius);
+  background: var(--bip-bg) !important;
+  color: var(--bip-copy) !important;
+  text-align: center;
+  font-size: var(--bip-text-md) !important;
+}
+
+// Keep V4's images in the DOM: the portal uses them as link targets and swaps
+// their sources on hover. Only their screen appearance becomes a line icon.
+@mixin symbol($path, $size: 1.15rem) {
+  width: $size;
+  height: $size;
+  vertical-align: middle;
+  object-position: 3rem 3rem;
+  background: var(--bip-accent);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='#{$path}'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+@mixin card($radius: var(--bip-radius)) {
+  background: var(--bip-surface);
+  border: 1px solid var(--bip-line);
+  border-radius: $radius;
+}
+
+// For ::file-selector-button, in the compose form and the CV editor.
+@mixin file-button {
+  font: inherit;
+  font-weight: 650;
+  padding: .65rem .85rem;
+  border: 0;
+  border-radius: var(--bip-radius);
+  background: var(--bip-wash);
+  color: var(--bip-accent);
+  cursor: pointer;
+}
+
+@mixin selected {
+  color: var(--bip-on-primary) !important;
+  background: var(--bip-primary) !important;
+}

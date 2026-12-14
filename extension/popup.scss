@@ -1,0 +1,187 @@
+@use 'base';
+
+:root {
+  @include base.colors;
+  font: 100%/1.45 base.$font;
+  color: var(--bip-ink);
+  background: var(--bip-surface);
+}
+
+body { font: inherit; width: 21rem; margin: 0; }
+
+header {
+  @include base.notebook;
+  position: relative;
+  padding: 1.3rem;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0 .4rem 0 auto;
+    width: 47%;
+    background: base.$desk center / contain no-repeat;
+  }
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.45rem;
+  font-weight: 850;
+  letter-spacing: -.05em;
+}
+
+p {
+  margin: .25rem 0 0;
+  color: var(--bip-copy);
+  font-size: var(--bip-text-sm);
+}
+
+form { padding: 1.2rem; }
+
+.access {
+  margin: 1.2rem 1.2rem 0;
+  padding: .85rem;
+  border-radius: var(--bip-radius);
+  background: var(--bip-wash);
+  &[hidden] { display: none; }
+
+  p { margin: 0 0 .6rem; color: var(--bip-ink); }
+
+  button {
+    width: 100%;
+    min-height: 2.5rem;
+    border: 0;
+    border-radius: var(--bip-radius);
+    font: inherit;
+    font-weight: 750;
+    color: white;
+    background: var(--bip-primary);
+    cursor: pointer;
+    &:focus-visible { @include base.focus; }
+  }
+}
+label { position: relative; cursor: pointer; }
+input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+label:has(input:focus-visible) { @include base.focus; }
+
+.power {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 750;
+  min-height: 2.5rem;
+  border-radius: var(--bip-radius-sm);
+}
+
+.switch {
+  background: var(--bip-copy);
+  border-radius: var(--bip-radius-lg);
+  padding: .2rem;
+  width: 2.5rem;
+  border: 1px solid transparent;
+
+  &::before {
+    content: '';
+    display: block;
+    width: 1.2rem;
+    height: 1.2rem;
+    background: white;
+    border-radius: 50%;
+  }
+
+  :checked + & {
+    background: var(--bip-primary);
+    &::before { transform: translateX(1.3rem); }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    &::before { transition: transform .16s; }
+  }
+
+  @media (forced-colors: active) {
+    &::before { background: ButtonText; }
+  }
+}
+
+fieldset {
+  padding: 0;
+  border: 0;
+  margin: 1.1rem 0;
+  &:disabled { opacity: .58; label { cursor: default; } }
+}
+
+legend { font-size: var(--bip-text-md); font-weight: 650; padding: 0; margin-bottom: .6rem; }
+
+.themes {
+  display: flex;
+  gap: .55rem;
+  label {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    padding: .72rem .15rem;
+    gap: .35rem;
+    font-weight: 650;
+    font-size: var(--bip-text-sm);
+    border-radius: var(--bip-radius);
+    border: 1px solid var(--bip-line);
+    color: var(--bip-copy);
+
+    &:has(:checked) {
+      color: var(--bip-accent);
+      background: var(--bip-wash);
+      border-color: currentColor;
+      box-shadow: inset 0 0 0 1px currentColor;
+      @media (forced-colors: active) { border: 3px double Highlight; }
+    }
+
+    @media (hover: hover) {
+      &:has(:enabled):hover { border-color: var(--bip-accent); }
+    }
+  }
+}
+
+svg {
+  width: 1.4rem;
+  height: 1.4rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+form [role='status'] { font-size: var(--bip-text-xs); text-align: center; }
+
+.updates {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: .55rem;
+  border-top: 1px solid var(--bip-line);
+  padding: 1rem 1.2rem;
+
+  h2 { margin: 0; font-size: var(--bip-text-md); font-weight: 650; }
+  p { margin: 0; font-size: var(--bip-text-xs); }
+  [role='status'], a { grid-column: 1 / -1; }
+  [role='status']:not(:empty), a { margin-top: .55rem; }
+  a, button {
+    font: inherit;
+    font-size: var(--bip-text-sm);
+    font-weight: 650;
+    color: var(--bip-accent);
+    &:focus-visible { @include base.focus; }
+  }
+  a { justify-self: start; text-underline-offset: .2em; }
+  button {
+    padding: .6rem .8rem;
+    min-height: 2.5rem;
+    border: 1px solid transparent;
+    border-radius: var(--bip-radius);
+    background: var(--bip-wash);
+    cursor: pointer;
+    &:enabled:hover { border-color: currentColor; }
+    &:disabled { cursor: progress; }
+  }
+}

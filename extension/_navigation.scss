@@ -1,0 +1,102 @@
+@use 'base';
+
+// All links stay in their own forms. Only the small-screen disclosures are new.
+@mixin compact {
+  @media (max-width: 52rem), (hover: none) {
+    [data-bip-tabs] td:has(.bip-submenu) {
+      display: flex;
+      gap: .25rem;
+    }
+    button.bip-submenu {
+      display: inline-flex !important;
+      align-items: center;
+      justify-content: center;
+      width: 2.75rem;
+      padding: 0;
+      background: var(--bip-wash);
+      color: var(--bip-accent) !important;
+    }
+    [data-bip-popup]:not([data-bip-popup='keyboard']) { visibility: hidden !important; }
+    [data-bip-popup] > a > div { padding: .8rem !important; }
+  }
+
+  @media (max-width: 52rem) {
+    button.bip-disclosure {
+      display: flex !important;
+      align-items: center;
+      text-align: left;
+      width: 100%;
+      gap: .65rem;
+      padding: .66rem .85rem;
+      @include base.card;
+      color: var(--bip-ink) !important;
+
+      svg { color: var(--bip-accent); }
+      svg:last-child { margin-left: auto; }
+      &[aria-expanded='true'] svg:last-child { transform: rotate(180deg); }
+      &[aria-expanded='false'] + table { display: none !important; }
+      &:hover { background: var(--bip-wash) !important; }
+    }
+    [data-bip-layout]:not([data-bip-dashboard]) [data-bip-nav] > tbody {
+      display: grid;
+      gap: .25rem;
+      margin-top: .5rem;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+      [data-bip-item] > td { display: block; }
+    }
+    [data-bip-main] {
+      .bip-title:not(.bip-banner *), > h1 { font-size: 1.65rem !important; margin-bottom: 1rem; }
+      button.bip-disclosure {
+        margin-bottom: 1rem;
+        background: var(--bip-wash);
+        border-color: transparent;
+        color: var(--bip-accent) !important;
+      }
+      [data-bip-tabs] {
+        > tbody > tr { flex-direction: column; }
+        td { display: flex; }
+        [data-bip-link] { flex: 1; }
+        .bip-tab {
+          flex: 1;
+          min-height: 2.75rem;
+          padding-inline: .8rem;
+          color: var(--bip-copy) !important;
+          background: var(--bip-bg);
+          &[aria-current] { @include base.selected; }
+        }
+        .bip-submenu:hover { background: var(--bip-bg) !important; }
+      }
+    }
+  }
+
+  // Below the side-by-side layout, the identity gets its own line under the logo.
+  @media (max-width: 52rem) {
+    [data-bip-header] > tbody > tr > td[align='right' i] {
+      order: 1;
+      flex: 1 0 100%;
+      text-align: left;
+      padding: .25rem 0 .65rem;
+    }
+  }
+
+  @media (max-width: 39rem) {
+    [data-bip-header] > tbody > tr {
+      > td[align='right' i] font { font-size: var(--bip-text-xs) !important; }
+      .bip-brand, [data-bip-home] { width: 11.75rem !important; }
+      .bip-brand {
+        font-size: var(--bip-text-lg) !important;
+        gap: .38rem;
+        margin-right: -11.75rem;
+        &::before { width: 2rem; height: 2rem; }
+      }
+      .bip-utility {
+        box-sizing: border-box;
+        width: 2.65rem;
+        min-height: 2.65rem;
+        padding: 0;
+        gap: 0;
+        font-size: 0 !important;
+      }
+    }
+  }
+}

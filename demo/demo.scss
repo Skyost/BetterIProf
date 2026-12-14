@@ -1,0 +1,23 @@
+// Simulate V4's author styles even when the extension is enabled.
+.bandeau, .asection, .sousMenuCourrier { background: #6666ff; color: white; }
+.texteSouligne, .texteBoldSouligne { text-decoration: underline; }
+.texteBoldSouligne { font-weight: bold; }
+
+html:not([data-bip]) {
+  body { margin: 0; font: 14px 'Times New Roman', serif; }
+  form { margin: 0; }
+  img { vertical-align: middle; }
+}
+
+#demo {
+  margin: 1.4rem auto;
+  font: .9rem/1.4 system-ui, sans-serif;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1.2rem;
+  color: var(--bip-copy, #24243e);
+
+  select, button { margin-left: .3rem; padding: .5rem; }
+}

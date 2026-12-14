@@ -1,0 +1,591 @@
+@use 'base';
+@use 'v4';
+@use 'mail';
+@use 'dossier';
+@use 'cv';
+@use 'navigation';
+
+@media screen {
+  html[data-bip] {
+    @include base.colors;
+    font: 100%/1.5 base.$font !important;
+    background: var(--bip-bg) !important;
+
+    body {
+      max-width: 74rem;
+      margin: 0 auto !important;
+      padding: 0 clamp(1rem, 3vw, 2.5rem) 2rem !important;
+      font: inherit !important;
+      color: var(--bip-ink) !important;
+      background: transparent !important;
+    }
+
+    :is(table, tr, td, th, p, pre, li, font, span, center, b, strong, div, label, a, input, button, select, textarea) {
+      font-family: base.$font !important;
+      font-size: inherit !important;
+      line-height: 1.5 !important;
+    }
+
+    :is(table, tr, td, th, p, pre, center, li, font:not([color]), [color='#000000' i], [color='#000080' i], [color='#ffffff' i], [color='white' i],
+      [color='black' i], [color='blue' i], [color='#0000ff' i], .texteBold, .texteBoldSouligne, .infoMessages) {
+      color: inherit !important;
+    }
+
+    :is([color='#ff0000' i], [color='red' i]) {
+      color: light-dark(#b61f32, #ff9a9e) !important;
+    }
+
+    a[href] {
+      color: var(--bip-accent) !important;
+      text-underline-offset: .18em;
+      text-decoration-thickness: .075em;
+    }
+
+    :focus-visible { @include base.focus; }
+
+    :is(table, tr, td, th) {
+      border-color: var(--bip-line) !important;
+    }
+
+    :is([bgcolor='#ffffff' i], [bgcolor='white' i], [bgcolor='#6666ff' i], [bgcolor='#eeeeff' i],
+      [bgcolor='#f0f0ff' i], [bgcolor='#ccccff' i], .bandeau, .infoMessages, [data-bip-layout], [data-bip-main], [data-bip-side]) {
+      background: transparent !important;
+      color: inherit !important;
+    }
+
+    body > table, body > center > table, table:is([width^='600'], [width^='650'], [width^='700'], [width^='900']) {
+      width: 100% !important;
+      max-width: 100% !important;
+      border-spacing: 0;
+      height: auto !important;
+    }
+
+    [data-bip-image], [data-bip-folded] { display: none !important; }
+
+    [data-bip-link] {
+      display: inline-flex !important;
+      align-items: center;
+      box-sizing: border-box;
+      text-decoration: none !important;
+      border-radius: var(--bip-radius);
+      cursor: pointer;
+    }
+
+    [class^='bip-'] svg {
+      width: 1.28rem;
+      height: 1.28rem;
+      flex: none;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    // Top bar, retaining the home form and its image input.
+    [data-bip-header] {
+      width: 100% !important;
+      margin: 0 0 1.6rem !important;
+      border-bottom: 1px solid var(--bip-line) !important;
+      border-spacing: 0;
+
+      :is(td, tr, table, form) {
+        background: none !important;
+        height: auto !important;
+        margin: 0 !important;
+        color: var(--bip-copy) !important;
+      }
+
+      td { padding: 0; }
+      & > tbody > tr > td { padding-block: .8rem; vertical-align: middle; }
+      td[align='right' i] {
+        padding-inline: 1rem;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        font {
+          display: block;
+          font-size: var(--bip-text-sm) !important;
+          line-height: 1.35 !important;
+          &::first-line { color: var(--bip-ink); font-weight: 750; }
+        }
+      }
+
+      table:has(.bip-utility):not(:has([data-bip-home])) {
+        width: auto !important;
+        & > tbody {
+          display: flex;
+          align-items: center;
+          gap: .45rem;
+        }
+        td { display: flex; }
+      }
+
+      & > tbody > tr > td:has(> [data-bip-link='utility']) { padding-left: .4rem; }
+      & > tbody > tr > td:has(> img[data-bip-image]:only-child) { display: none; }
+    }
+
+    .bip-submit, [data-bip-submit] {
+      width: 8.5rem !important;
+      height: 2.75rem !important;
+      vertical-align: middle;
+    }
+
+    .bip-submit {
+      display: inline-flex !important;
+      align-items: center;
+      justify-content: center;
+      color: var(--bip-on-primary) !important;
+      background: var(--bip-primary);
+      margin-right: -8.5rem;
+      font-weight: 750;
+      border-radius: var(--bip-radius);
+      pointer-events: none;
+    }
+
+    .bip-brand, [data-bip-home] {
+      width: 14.5rem !important;
+      height: 3rem !important;
+      vertical-align: middle;
+    }
+
+    .bip-brand {
+      display: inline-flex !important;
+      align-items: center;
+      gap: .65rem;
+      margin-right: -14.5rem;
+      color: var(--bip-ink) !important;
+      font-size: 1.43rem !important;
+      font-weight: 850;
+      letter-spacing: -.055em;
+      pointer-events: none;
+
+      &::before {
+        content: '';
+        width: 2.5rem;
+        height: 2.5rem;
+        background: base.$logo center / contain no-repeat;
+      }
+
+      .bip-version {
+        display: inline-block !important;
+        transform: rotate(-6deg);
+        border-radius: var(--bip-radius-sm);
+        padding: .18rem .4rem;
+        font: 850 .82rem/1.15 base.$font !important;
+        letter-spacing: -.025em;
+        background: #ffda68;
+        color: #24244b !important;
+      }
+    }
+
+    [data-bip-home], [data-bip-submit] {
+      opacity: 0;
+      padding: 0 !important;
+      border: 0 !important;
+      margin: 0 !important;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .bip-brand:has(+ [data-bip-home]:focus-visible), .bip-submit:has(+ [data-bip-submit]:focus-visible) {
+      @include base.focus;
+      border-radius: var(--bip-radius-sm);
+    }
+
+    .bip-utility {
+      display: inline-flex !important;
+      align-items: center;
+      justify-content: center;
+      gap: .42rem;
+      min-height: 2.5rem;
+      padding: 0 .65rem;
+      @include base.card;
+      color: var(--bip-copy) !important;
+      font-weight: 650;
+      font-size: var(--bip-text-md) !important;
+      white-space: nowrap;
+    }
+
+    // Side navigation and section headings.
+    [data-bip-layout] > td {
+      vertical-align: top;
+      height: auto !important;
+    }
+
+    [data-bip-side] {
+      padding: 0 1.5rem 0 0 !important;
+      width: 15.5rem !important;
+    }
+
+    [data-bip-nav] {
+      width: 100% !important;
+      height: auto !important;
+      border-spacing: 0;
+
+      tr:not([data-bip-item]) { grid-column: 1 / -1; }
+
+      :is(tr, td) {
+        height: auto !important;
+        padding: 0 !important;
+        background: none !important;
+      }
+    }
+
+    [data-bip-item] {
+      --tile: #e7e5ff;
+      --pen: #5040bc;
+
+      &[data-bip-item='dossier'] { --tile: #ffefd2; --pen: #97500a; }
+      &[data-bip-item='perspectives'] { --tile: #d5f6ec; --pen: #087058; }
+      &[data-bip-item='cv'] { --tile: #ffe4e1; --pen: #b33149; }
+      &[data-bip-item='services'] { --tile: #dcecff; --pen: #255aa6; }
+      &[data-bip-item='guides'] { --tile: #f3e2ff; --pen: #8737a4; }
+    }
+
+    [data-bip-link='section'] {
+      width: 100%;
+      background: transparent;
+      color: var(--bip-copy) !important;
+    }
+
+    .bip-section {
+      display: flex !important;
+      width: 100%;
+      min-height: 3rem;
+      gap: .72rem;
+      padding: .55rem .8rem;
+      align-items: center;
+      box-sizing: border-box;
+      border-radius: var(--bip-radius);
+      color: var(--bip-copy) !important;
+      white-space: normal;
+      text-align: left;
+      font-weight: 650;
+      font-size: var(--bip-text-md) !important;
+
+      &[aria-current] {
+        @include base.selected;
+        font-weight: 750;
+        border-left: .25rem solid #ffcc50;
+        padding-left: .55rem;
+      }
+    }
+
+    .bip-title, [data-bip-main] > h1:where(:not([hidden])) {
+      display: block !important;
+      margin: 0 0 1.4rem;
+      font: 800 2rem/1.15 base.$font !important;
+      color: var(--bip-ink) !important;
+      text-align: left;
+      letter-spacing: -.045em;
+    }
+
+    [data-bip-main] {
+      width: auto !important;
+      padding: clamp(1rem, 2.3vw, 2rem) !important;
+      background: var(--bip-surface) !important;
+      border: 1px solid var(--bip-line);
+      border-radius: var(--bip-radius-lg);
+      text-align: left;
+      // Not "anywhere": it lets table columns shrink to a single letter.
+      overflow-wrap: break-word;
+
+      & > table:not([data-bip-tabs]) { width: 100% !important; }
+      & > table:has(.sousMenuCourrier) {
+        width: 100% !important;
+        margin-bottom: .85rem;
+      }
+      pre { white-space: pre-wrap; }
+      hr { width: auto; border: 0; border-top: 1px solid var(--bip-line); }
+    }
+
+    // Home page. Use the existing six anchors as the cards.
+    .bip-banner {
+      @include base.notebook;
+      display: flex !important;
+      min-height: 10.75rem;
+      flex-direction: column;
+      white-space: normal;
+      text-wrap: balance;
+      justify-content: center;
+      text-align: left;
+      border-radius: var(--bip-radius-lg);
+      position: relative;
+      margin-bottom: 1.45rem;
+      padding: 1.5rem 37% 1.5rem clamp(1.4rem, 4vw, 3.2rem);
+      box-sizing: border-box;
+
+      &::after {
+        content: '';
+        position: absolute;
+        inset: 0 2.5% 0 auto;
+        width: 35%;
+        background: base.$desk center / contain no-repeat;
+      }
+
+      .bip-title {
+        margin: 0;
+        font-size: clamp(1.8rem, 3.5vw, 2.65rem) !important;
+      }
+    }
+
+    [data-bip-dashboard] {
+      display: block;
+
+      > td { display: block; }
+      [data-bip-side] { width: auto !important; padding: 0 !important; }
+      [data-bip-main] { margin-top: 1.5rem; overflow-x: auto; }
+      [data-bip-main]:has(form) { font-size: var(--bip-text-md) !important; }
+      [data-bip-main] > table:has([data-bip-folded]):not(:has(tr:not([data-bip-folded]))) {
+        display: none !important;
+      }
+
+      [data-bip-nav] {
+        display: block;
+
+        & > tbody {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 1.1rem;
+        }
+
+        [data-bip-item], [data-bip-item] > td {
+          display: block;
+          width: auto !important;
+          white-space: normal;
+        }
+      }
+
+      [data-bip-link='section'] {
+        align-items: stretch;
+        flex-direction: column;
+        height: 100%;
+        @include base.card(var(--bip-radius-lg));
+        padding: 1.3rem 1.4rem 1.4rem;
+        text-align: left;
+        box-shadow: 0 .15rem .22rem #1c1e5105;
+      }
+
+      [data-bip-item] > td:has([data-bip-link='section']) { height: 100% !important; }
+
+      .bip-section {
+        padding: 0;
+        color: var(--bip-ink) !important;
+        font-size: var(--bip-text-lg) !important;
+        letter-spacing: -.025em;
+        font-weight: 750;
+
+        svg:first-child {
+          padding: .64rem;
+          width: 1.48rem;
+          height: 1.48rem;
+          border-radius: var(--bip-radius);
+          background: var(--tile);
+          color: var(--pen);
+        }
+
+        svg:last-child {
+          color: var(--bip-copy);
+          margin-left: auto;
+          width: 1.15rem;
+        }
+      }
+
+      .bip-description {
+        display: block !important;
+        margin-top: .8rem;
+        font-weight: 450;
+        font-size: var(--bip-text-md) !important;
+        white-space: normal;
+        color: var(--bip-copy) !important;
+      }
+    }
+
+    // Tabs, mail, services and forms.
+    [data-bip-tabs] {
+      width: 100% !important;
+      margin: 0 0 1rem !important;
+      border-spacing: 0;
+      background: transparent !important;
+
+      & > tbody > tr { display: flex; flex-wrap: wrap; gap: .4rem; }
+      td { padding: 0; }
+      :is(td, tr) {
+        height: auto !important;
+        width: auto !important;
+        background: none !important;
+      }
+    }
+
+    .bip-tab, .bip-button, .bip-bullet {
+      display: inline-flex !important;
+      align-items: center;
+      box-sizing: border-box;
+      min-height: 2.55rem;
+      padding: .4rem .8rem;
+      border-radius: var(--bip-radius);
+      gap: .45rem;
+      color: var(--bip-accent) !important;
+      background: var(--bip-wash);
+      font-size: var(--bip-text-md) !important;
+      font-weight: 750;
+    }
+
+    tr.bip-empty {
+      display: table-row !important;
+      > td { @include base.empty-state; border-top: .5rem solid transparent; background-clip: padding-box; }
+    }
+
+    .bip-bullet {
+      padding: 0 .55rem;
+      min-height: 1.65rem;
+      margin: .55rem .6rem .55rem 0;
+    }
+
+    // Same selected state as the side navigation, in both themes.
+    .bip-tab[aria-current], a[aria-current='page'] > .bip-tab { @include base.selected; }
+
+    // One primary action per group. Printing, cancelling and going back are secondary.
+    .bip-button.bip-secondary {
+      color: var(--bip-accent) !important;
+      background: var(--bip-wash);
+    }
+
+    // Links inside text share one weight. Mail subjects keep their read/unread weights.
+    [data-bip-main] a[href]:not([data-bip-link], :has(> .texteSouligne, > .texteBoldSouligne)) {
+      font-weight: 650;
+      text-decoration-thickness: .08em;
+    }
+
+    :is(input:not([type]), input:is([type='text'], [type='email'], [type='number'], [type='search'], [type='date']), textarea, select) {
+      max-width: 100%;
+      box-sizing: border-box;
+      padding: .55rem .7rem;
+      min-height: 2.65rem;
+      border-radius: var(--bip-radius);
+      border: 1px solid var(--bip-strong);
+      background: var(--bip-surface);
+      color: var(--bip-ink);
+      font-size: 1rem !important;
+    }
+
+    :is(input[type='submit'], input[type='button'], button, .bip-button) {
+      min-height: 2.65rem;
+      padding: .54rem 1.05rem;
+      border: 1px solid transparent;
+      border-radius: var(--bip-radius);
+      color: var(--bip-on-primary) !important;
+      background: var(--bip-primary);
+      font-weight: 750;
+      cursor: pointer;
+    }
+
+    [data-bip-main] :is(input:not([type='hidden'], [type='image']), select, textarea) {
+      margin-block: .22rem;
+      vertical-align: middle;
+    }
+
+    :disabled { opacity: .7; cursor: default !important; }
+    :is(input, select) { accent-color: var(--bip-accent); }
+
+    table[border='1'], table.infoMessages {
+      width: 100% !important;
+      border-collapse: separate;
+      border-spacing: 0;
+      border-radius: var(--bip-radius);
+      border: 1px solid var(--bip-line);
+
+      & > :is(tbody, thead) > tr > :is(th, td) {
+        border: 0;
+        padding: .78rem;
+        text-align: left;
+        font-size: var(--bip-text-md) !important;
+      }
+
+      & > tbody > tr + tr > :is(td, th) { border-top: 1px solid var(--bip-line); }
+      tr:first-child > th:first-child { border-top-left-radius: var(--bip-radius); }
+      tr:first-child > th:last-child { border-top-right-radius: var(--bip-radius); }
+      tr:last-child > th:first-child { border-bottom-left-radius: var(--bip-radius); }
+      th { color: var(--bip-copy) !important; background: var(--bip-bg) !important; }
+    }
+
+    :is(table, th)[bgcolor='#ccccff' i]:not(table[border='1'] th), .infoMessages {
+      background: var(--bip-wash) !important;
+      border-radius: var(--bip-radius);
+      padding: .65rem;
+    }
+
+    [id^='menu_'] table {
+      background: var(--bip-surface) !important;
+      border: 1px solid var(--bip-line);
+      box-shadow: 0 .5rem 1.3rem #14103b20;
+    }
+
+    @include v4.pages;
+    @include mail.pages;
+    @include dossier.pages;
+    @include cv.pages;
+
+    @media (prefers-reduced-motion: no-preference) {
+      [data-bip-link]:hover, a:hover .bip-utility { transition: background-color .15s, border-color .15s, box-shadow .15s; }
+    }
+
+    @media (hover: hover) {
+      [data-bip-link='section']:hover, a:hover :is(.bip-utility, .bip-tab) {
+        background: var(--bip-wash);
+      }
+
+      [data-bip-dashboard] [data-bip-link]:hover {
+        background: var(--bip-surface);
+        border-color: var(--bip-accent);
+        box-shadow: 0 .32rem 1.4rem #312e7e12;
+      }
+
+      a:hover .bip-button, :is(button, input[type='button'], input[type='submit']):enabled:hover {
+        background: var(--bip-primary-hover);
+      }
+
+      a:hover .bip-button.bip-secondary { background: var(--bip-paper); }
+    }
+
+    @media (max-width: 64rem) {
+      [data-bip-dashboard] [data-bip-nav] > tbody { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 52rem) {
+      body > table, body > table > tbody, body > table > tbody > tr, body > table > tbody > tr > td,
+      table:has(> tbody > [data-bip-layout]), tbody:has(> [data-bip-layout]),
+      [data-bip-layout], [data-bip-layout] > td {
+        display: block;
+        width: auto !important;
+        height: auto !important;
+      }
+
+      [data-bip-side] { width: auto !important; padding: 0 0 1rem !important; }
+      [data-bip-main] { overflow-x: auto; }
+      .bip-section { font-size: var(--bip-text-md) !important; }
+      [data-bip-header] > tbody > tr {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        & > td { width: auto !important; padding: .3rem 0; }
+      }
+
+      [data-bip-header] { margin-bottom: 1rem !important; }
+      [data-bip-main] form { white-space: normal !important; }
+    }
+
+    @media (max-width: 39rem) {
+      [data-bip-dashboard] [data-bip-nav] > tbody { grid-template-columns: minmax(0, 1fr); gap: .85rem; }
+      .bip-banner {
+        padding: 1.25rem 1rem;
+        min-height: auto;
+        .bip-title { font-size: clamp(1.5rem, 7vw, 1.8rem) !important; }
+        &::after { display: none; }
+      }
+    }
+
+    @include navigation.compact;
+  }
+}

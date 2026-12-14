@@ -1,0 +1,272 @@
+@use 'base';
+
+// The V4 dossier uses the same heading colour on tables, rows and cells.
+@mixin pages {
+  [data-bip-main] {
+    [data-bip-tabs] .bip-tab {
+      padding-inline: .55rem;
+      font-size: var(--bip-text-sm) !important;
+    }
+    [data-bip-tabs] td[width='100%']:not(:has(*)) { display: none; }
+
+    :is(table.toto, table.toto2, [bgcolor='#330099' i]) {
+      background: var(--bip-wash) !important;
+      color: var(--bip-ink) !important;
+      font { color: inherit !important; }
+    }
+
+    :is(table.toto, table.toto2, table[bgcolor='#330099' i]) {
+      border-radius: var(--bip-radius);
+      border-spacing: 0;
+      td { text-align: left; padding: .7rem 1rem; }
+    }
+
+    td[bgcolor='#330099' i] {
+      padding: .65rem 1rem;
+      &:first-child { border-radius: var(--bip-radius) 0 0 var(--bip-radius); }
+      &:last-child { border-radius: 0 var(--bip-radius) var(--bip-radius) 0; }
+    }
+  }
+
+  [data-bip-panel] {
+    color: var(--bip-ink) !important;
+    table[align='right'] { margin-top: .8rem; height: auto !important; }
+    tr:has(> td > a > img[src*='impression_grand_bouton' i]) {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: .45rem;
+      > td { width: auto; padding: 0; }
+    }
+    // Keep the original images so the portal can change their direction.
+    img:is([src*='/triangle_droite' i], [src*='/triangle_bas' i]) {
+      @include base.symbol('m9 5 7 7-7 7', 1.05rem);
+      &[src*='triangle_bas' i] { transform: rotate(90deg); }
+      @media (prefers-reduced-motion: no-preference) { transition: transform .15s; }
+    }
+    a:has(> img[src*='/triangle_' i]) {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      vertical-align: middle;
+      width: 1.65rem;
+      height: 1.65rem;
+      border-radius: var(--bip-radius-sm);
+      background: var(--bip-wash);
+      &:hover, &:focus-visible { box-shadow: inset 0 0 0 1px var(--bip-accent); }
+    }
+  }
+
+  [data-bip-panel='rights'] {
+    table[bgcolor='#330099' i] + table {
+      border-spacing: 0;
+      td:first-child:empty { display: none; }
+      td { width: auto; padding: .65rem .9rem; }
+      tr[height='20'] { height: .5rem; td { padding: 0; } }
+      tr[bgcolor='#afafff' i] {
+        background: transparent !important;
+        td {
+          color: var(--bip-ink) !important;
+          background: var(--bip-bg) !important;
+          border-left: .25rem solid var(--bip-accent);
+          border-radius: var(--bip-radius-sm);
+          font-weight: 650;
+        }
+      }
+      br + br { display: none; }
+      [data-bip-link] { margin: .4rem 0; vertical-align: middle; }
+    }
+  }
+
+  [data-bip-panel='seniority'] {
+    table:has(> tbody > tr > td[bgcolor='#330099' i]) {
+      td { padding-block: .7rem; }
+      td[align='right'] {
+        padding-right: 1rem;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+      td[width='2%'], td[width='3%'] { padding-inline: .35rem; }
+      tr + tr + tr > td { border-top: 1px solid var(--bip-line); }
+    }
+  }
+
+  [data-bip-panel='career'] {
+    > table:not([data-bip-tabs]) { table-layout: fixed; }
+    table[bgcolor='green'] { background: transparent !important; }
+    // Never set display on the divs. The portal folds entire grade histories.
+    div > table:has(> tbody > tr > td:is([width='14%'], [width='12%'])) {
+      border-spacing: 0;
+      padding: 0;
+      td { padding: .45rem .25rem; }
+      td[width='86%'] { text-align: left; }
+      td:last-child {
+        box-sizing: border-box;
+        width: 8rem;
+        padding-right: .9rem;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+      td[width='2%'] { font-size: 0 !important; padding: 0; }
+      td[bgcolor='#ffffdd' i] { background: var(--bip-bg) !important; }
+      td[bgcolor='#fffff6' i] { background: transparent !important; }
+      td[width='15%'] { width: 9rem; }
+    }
+    div > table:has(> tbody > tr > td[width='86%']) {
+      margin-block: .5rem;
+      border-radius: var(--bip-radius);
+      td { padding-block: .75rem; }
+      td:first-child { padding-left: .5rem; }
+    }
+    div > table[bgcolor='#f0f0ff' i] { border: 1px solid var(--bip-line); }
+    :is(table[bgcolor='green'], table:has(td[width='16%'][bgcolor='#330099' i])) + table {
+      margin-block: .55rem;
+      color: var(--bip-copy) !important;
+      font-size: var(--bip-text-md) !important;
+    }
+
+    // Positions et congés has two date columns and a separate table per row.
+    div > table:has(> tbody > tr > td:is([width='68%'], [width='53%'])) {
+      padding: 0;
+      margin-block: .25rem;
+      border-spacing: 0;
+      td { padding: .6rem .45rem; }
+      td[width='68%'] { text-align: left; }
+      td[width='1%'] { width: 1.65rem; }
+      td[bgcolor='#ffffbb' i] { background: var(--bip-bg) !important; }
+      td:nth-last-child(-n+2) {
+        box-sizing: border-box;
+        width: 7rem;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+      @media (max-width: 65rem) {
+        tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        td { width: auto !important; text-align: left; padding: .35rem .5rem; }
+        td:first-child { position: absolute; padding: .3rem; background: transparent !important; }
+        td[bgcolor='#330099' i]:nth-child(2) { border-radius: var(--bip-radius) var(--bip-radius) 0 0; }
+        td[bgcolor='#330099' i]:nth-child(3) { border-radius: 0 0 0 var(--bip-radius); }
+        td[bgcolor='#330099' i]:last-child { border-radius: 0 0 var(--bip-radius) 0; }
+        td:nth-child(2) { grid-column: span 2; padding-left: 2.4rem; }
+        td:nth-last-child(-n+2) { text-align: center; }
+      }
+    }
+
+    // Notation tables may have only a caption and column headings.
+    table:has(> tbody > tr > td.cellule[colspan]) {
+      td.cellule[height='100%']:not(:has(*)) { padding: 0; font-size: 0 !important; }
+      td.cellule[bgcolor='#cfcfff' i] {
+        padding: 1.1rem 0 .1rem;
+        font { @include base.section-title; }
+        b { font-weight: inherit; }
+      }
+      td[border='1'] {
+        font-size: var(--bip-text-sm) !important;
+        padding-inline: .5rem;
+        width: auto;
+        hyphens: auto;
+      }
+      @media (max-width: 39rem) {
+        display: block;
+        max-width: 100%;
+        overflow-x: auto;
+        tr:has(td[border='1']):is(:last-child, :has(+ tr.bip-empty)) {
+          display: flex;
+          flex-wrap: wrap;
+          gap: .3rem;
+          td { flex: auto; border-radius: var(--bip-radius-sm); text-align: center; }
+        }
+        tr:not(:last-child, :has(+ tr.bip-empty)) td[border='1'] { min-width: 4.5rem; }
+      }
+    }
+  }
+
+  [data-bip-panel='reports'] {
+    h3 { @include base.section-title; margin-top: .35rem; }
+    text > center {
+      @include base.empty-state;
+      b { font-weight: 450; }
+    }
+  }
+
+  [data-bip-panel='postings'] {
+    :is(.titreAff, .sstitreAff1, .sstitreAff2, .serviceHebdoTitre) {
+      color: var(--bip-ink) !important;
+      font-weight: 750;
+      background: transparent !important;
+    }
+    .titreAff { margin-bottom: .6rem; }
+    table.toto2 + table {
+      margin-top: .75rem;
+      color: var(--bip-copy) !important;
+      font-size: var(--bip-text-md) !important;
+    }
+    :is(.affectation, .affectation1, .affectation2, .affectationTop, .affectation-Anticipe) {
+      background: var(--bip-bg) !important;
+      color: var(--bip-ink) !important;
+      border: 1px solid var(--bip-line);
+      border-radius: var(--bip-radius);
+      padding: .5rem;
+      border-spacing: 0;
+      margin-bottom: .7rem;
+      > tbody > tr > td:first-child { width: 1.65rem; }
+    }
+    :is(.affectation-ProTable, .occupationTable, .complServiceTable) {
+      margin-block: .6rem;
+      border: 1px solid var(--bip-line);
+      border-radius: var(--bip-radius);
+      background: var(--bip-surface) !important;
+    }
+    :is(.affectation-Pro, .occupation, .complService) {
+      width: 100%;
+      background: transparent !important;
+      color: var(--bip-copy) !important;
+      font-size: var(--bip-text-md) !important;
+      td { padding: .6rem; }
+      td:first-child { font-weight: 650; color: var(--bip-ink) !important; }
+      tr + tr td { border-top: 1px solid var(--bip-line); }
+    }
+  }
+
+  @media (max-width: 65rem) {
+    [data-bip-panel='postings'] {
+      table.toto2 + table > tbody > tr > td { display: block; }
+      :is(.affectation-Pro, .occupation, .complService) {
+        tr { display: grid; padding: .55rem .3rem; }
+        tr + tr { border-top: 1px solid var(--bip-line); }
+        td, tr + tr td {
+          border: 0;
+          text-align: left;
+          padding: .12rem .25rem;
+          width: auto;
+        }
+      }
+    }
+  }
+
+  @media (max-width: 39rem) {
+    [data-bip-panel='career'] {
+      div > table:not([bgcolor='green']):has(> tbody > tr > td:is([width='14%'], [width='12%'])) {
+        tr { display: grid; grid-template-columns: 2rem minmax(0, 1fr); }
+        td { width: auto !important; }
+        td[width='2%'] { display: none; }
+        td[width='9%'] { grid-row: span 3; }
+        td[width='15%'] { padding-bottom: 0; }
+        td:last-child {
+          grid-column: 2;
+          text-align: left;
+          padding-block: .1rem .5rem;
+          font-size: var(--bip-text-sm) !important;
+        }
+      }
+      div > table[bgcolor='green'] td:last-child { white-space: normal; width: auto; }
+    }
+    [data-bip-panel='seniority'] table:has(> tbody > tr > td[bgcolor='#330099' i]) {
+      font-size: var(--bip-text-md) !important;
+      td:not([bgcolor]) { padding-inline: .2rem; }
+      td[width='2%'], td[width='3%'] { padding: 0; }
+      td[align='right'] { padding-right: .35rem; }
+    }
+  }
+}

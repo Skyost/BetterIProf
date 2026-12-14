@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="fr" data-bip="system">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Better I-Prof</title>
+    <link rel="stylesheet" href="popup.css">
+    <script defer src="popup.js"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Better I-Prof</h1>
+        <p>Peut mieux faire.<br>Voilà qui est fait.</p>
+      </header>
+      <section class="access" aria-labelledby="access-title" hidden>
+        <p id="access-title">Le navigateur n’autorise pas encore Better I-Prof sur les sites I-Prof.</p>
+        <button type="button">Autoriser sur I-Prof</button>
+      </section>
+      <form>
+        <label class="power">
+          <span>Habillage moderne</span>
+          <input type="checkbox" role="switch" id="enabled" disabled>
+          <span class="switch" aria-hidden="true"></span>
+        </label>
+        <fieldset disabled>
+          <legend>Apparence</legend>
+          <div class="themes">
+            <label>
+              <input type="radio" name="theme" value="system">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="14" rx="3"/><path d="M7 21h10m-5-3v3"/></svg>
+              Système
+            </label>
+            <label>
+              <input type="radio" name="theme" value="light">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+              Clair
+            </label>
+            <label>
+              <input type="radio" name="theme" value="dark">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 13A9 9 0 1 1 11 3a7.5 7.5 0 0 0 10 10Z"/></svg>
+              Sombre
+            </label>
+          </div>
+        </fieldset>
+        <p role="status"></p>
+      </form>
+      <section class="updates" aria-labelledby="updates-title">
+        <div>
+          <h2 id="updates-title">Mises à jour</h2>
+          <p>Version <span id="version"></span></p>
+        </div>
+        <button type="button" id="check-updates">Vérifier sur La Forge</button>
+        <p role="status" id="update-status"></p>
+        <a id="release" target="_blank" rel="noopener noreferrer" hidden>Voir la version sur La Forge ↗</a>
+      </section>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,389 @@
+@use 'base';
+
+// Specific screen layouts used by the V4 portal, inside html[data-bip].
+@mixin pages {
+  [data-bip-error] {
+    @include base.card(var(--bip-radius-lg));
+    width: min(100%, 42rem);
+    box-sizing: border-box;
+    margin: 0 auto;
+    padding: clamp(1rem, 3vw, 2rem);
+    overflow-wrap: anywhere;
+    color: var(--bip-copy) !important;
+    td:first-child:has(> [data-bip-image]) { display: none; }
+    .bip-title {
+      display: flex !important;
+      align-items: center;
+      gap: .75rem;
+      font-size: 1.5rem !important;
+      svg { color: light-dark(#b61f32, #ff9a9e); width: 1.8rem; height: 1.8rem; }
+    }
+    font[color='red' i] {
+      display: block;
+      margin-top: .75rem;
+      color: var(--bip-ink) !important;
+      b { font-weight: 450; }
+      & ~ br { display: none; }
+    }
+    form { margin: 1.25rem 0 0; }
+    form a {
+      display: inline-block;
+      font-weight: 750;
+      padding: .6rem 1rem;
+      background: var(--bip-wash);
+      border-radius: var(--bip-radius);
+      text-decoration: none;
+      &:hover { text-decoration: underline; }
+    }
+  }
+
+  [data-bip-main] {
+    br:has(+ img[data-bip-image][src*='transparent.gif']) { display: none; }
+    table[width='590'] { width: 100% !important; }
+    td[nowrap] { white-space: normal; }
+    td.cellule {
+      color: var(--bip-copy) !important;
+      background: var(--bip-surface) !important;
+      padding: .8rem 1rem;
+      line-height: 1.65 !important;
+
+      &:has(> table) { padding: 0; }
+    }
+    tr[bgcolor='#cfcfff' i] > td.cellule {
+      background: var(--bip-wash) !important;
+      color: var(--bip-ink) !important;
+      border-radius: var(--bip-radius) var(--bip-radius) 0 0;
+      text-align: left;
+      font { color: inherit !important; }
+      i { font-style: normal; }
+    }
+  }
+
+  // Promotions places the heading and list side by side. The two other
+  // Perspectives tabs use separate rows in table.info2.
+  [data-bip-main='perspectives'] {
+    table[cellspacing='10'] { border-spacing: 0; }
+
+    table.info2, table:has(> tbody > tr > td[bgcolor='#eeeeff' i] > ul) {
+      width: 100%;
+      border-spacing: 0;
+      border: 1px solid var(--bip-line);
+      border-radius: var(--bip-radius);
+      color: var(--bip-copy) !important;
+      font-size: var(--bip-text-md) !important;
+      text-align: left;
+
+      > tbody > tr > td {
+        padding: .8rem 1rem;
+        color: var(--bip-copy) !important;
+        background: var(--bip-surface) !important;
+        border-radius: 0 0 var(--bip-radius) var(--bip-radius);
+      }
+
+      &.info2 > tbody > tr:first-child > td,
+      > tbody > tr > td[bgcolor='#eeeeff' i]:first-child {
+        background: var(--bip-wash) !important;
+        color: var(--bip-ink) !important;
+        border-radius: var(--bip-radius) var(--bip-radius) 0 0;
+      }
+
+      > tbody > tr > td[bgcolor='#eeeeff' i] { display: block; width: auto; }
+      td, b, a, li { line-height: 1.65 !important; }
+      ul { padding: 0; margin: 0; list-style: none; }
+      li + li { margin-top: .75rem; }
+      br + br { font-size: .45rem !important; }
+      sup { line-height: 0; }
+      a.lienInfo { font-weight: 650; }
+    }
+
+    form:has(img[src*='impression_grand_bouton' i]) { margin: 1rem 0 0; }
+  }
+
+  // The two parts of the address must remain distinct fields for I-Prof.
+  form[name='formmail'] {
+    margin: 0;
+    color: var(--bip-copy);
+
+    .bip-subtitle {
+      @include base.section-title;
+      display: block !important;
+      margin-bottom: .45rem;
+    }
+
+    table { width: 100%; table-layout: fixed; }
+    [data-bip-email] {
+      display: grid;
+      grid-template-columns: minmax(0, 14rem) auto minmax(0, 14rem) auto;
+      gap: .55rem;
+      align-items: center;
+      justify-content: start;
+      padding-top: .65rem;
+      input { width: 100%; min-width: 0; }
+      b { color: var(--bip-copy); }
+    }
+    [data-bip-link] { justify-self: start; }
+  }
+
+  [data-bip-main='services'] {
+    table:has(> tbody > [data-bip-service]) {
+      width: 100% !important;
+      border-spacing: 0;
+      table-layout: fixed;
+      > tbody { display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+    }
+    [data-bip-service] {
+      display: flex;
+      align-items: flex-start;
+      gap: .75rem;
+      @include base.card;
+      padding: clamp(.85rem, 2vw, 1.25rem);
+      > td {
+        padding: 0;
+        width: auto;
+        min-width: 0;
+        height: auto;
+        text-align: left;
+        color: var(--bip-copy) !important;
+        font-size: var(--bip-text-md) !important;
+        line-height: 1.65 !important;
+      }
+      > td:has(.bip-bullet) { flex-shrink: 0; }
+      > td:last-child { flex: 1; }
+      .bip-bullet { margin: 0; }
+      .bip-service-title {
+        @include base.section-title;
+        display: block !important;
+        margin-bottom: .3rem;
+      }
+      a:hover { text-decoration-thickness: .14em; }
+      form { margin: 0; }
+      select { max-width: 100%; }
+      @media (max-width: 39rem) { gap: .45rem; }
+    }
+  }
+
+  // The mail toolbar was built as a fixed-width, single-line table.
+  [data-bip-mailbar] {
+    width: 100% !important;
+    height: auto !important;
+    margin-bottom: .95rem;
+    & > tbody > tr, td {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: .5rem;
+    }
+    & > tbody > tr { justify-content: space-between; }
+    td { min-width: 0; }
+    .sousMenuCourrier {
+      background: transparent !important;
+      color: var(--bip-copy) !important;
+      font-size: var(--bip-text-md) !important;
+      select { flex: auto; min-width: 0; }
+    }
+    // V4 separates the links with hard spaces. Space the buttons with CSS.
+    td:has([data-bip-link]) {
+      font-size: 0 !important;
+      gap: 0;
+      margin: -.25rem;
+      > a { margin: .25rem; }
+    }
+    .bip-tab, .bip-button {
+      padding: .55rem .85rem;
+      min-height: 2.65rem;
+      width: 100%;
+      justify-content: center;
+    }
+  }
+
+  [data-bip-message] {
+    table { border-spacing: 0; width: 100% !important; }
+    > table { table-layout: fixed; }
+    td:has(> a > img[src*='/g_retour_l' i]) {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      margin: -.25rem -.25rem .75rem;
+      font-size: 0 !important;
+      > a { margin: .25rem; }
+      > a:first-of-type { margin-right: auto; }
+      @media (max-width: 39rem) {
+        > a { flex: 1 1 6rem; }
+        > a:first-of-type { flex-basis: 100%; margin-right: .25rem; }
+        .bip-button { width: 100%; justify-content: center; text-align: center; padding-inline: .8rem; }
+      }
+    }
+    td.infoMessages {
+      padding: .3rem 1rem;
+      border-radius: 0;
+      color: var(--bip-ink) !important;
+      font-size: var(--bip-text-md) !important;
+      > b { color: var(--bip-copy) !important; margin-right: .4rem; }
+    }
+    tr:first-child > td.infoMessages { border-radius: var(--bip-radius) var(--bip-radius) 0 0; padding-top: .9rem; }
+    tr:has(+ tr > td > pre) > td.infoMessages { border-radius: 0 0 var(--bip-radius) var(--bip-radius); padding-bottom: .9rem; }
+    pre {
+      margin: 1.25rem 0 0;
+      color: var(--bip-ink) !important;
+      overflow-wrap: anywhere;
+      table { table-layout: fixed; text-align: left !important; }
+      td { line-height: 1.65 !important; }
+      span[style*='color: red' i] { color: light-dark(#b61f32, #ff9a9e) !important; }
+    }
+  }
+
+  td.infoMessages:has(> table.infoMessages) {
+    padding: 0;
+    table.infoMessages {
+      background: transparent !important;
+      border: 0;
+      padding: .25rem;
+      td {
+        padding: .45rem .7rem;
+        color: var(--bip-copy) !important;
+        font-size: var(--bip-text-md) !important;
+      }
+      tr:first-child td { color: var(--bip-ink) !important; font-weight: 750; }
+      td[width='5%'] { width: 0; padding: 0; }
+    }
+  }
+
+  [data-bip-main]:not([data-bip-message]) td.infoMessages:has(> b:only-child) {
+    background: transparent !important;
+    color: var(--bip-ink) !important;
+    padding: 1.15rem 0 .45rem;
+    font-size: var(--bip-text-lg) !important;
+    b { font-weight: 750; }
+  }
+
+  table:has(> tbody > tr > td > a > :is(.texteBoldSouligne, .texteSouligne)) {
+    border-spacing: 0;
+    td {
+      padding: .6rem .4rem;
+      vertical-align: middle;
+      color: var(--bip-copy) !important;
+      font-size: var(--bip-text-md) !important;
+    }
+    td:first-child:not(:has(*)) { width: .75rem; padding: 0; font-size: 0 !important; }
+    td[align='right'] { white-space: nowrap; font-variant-numeric: tabular-nums; font-size: var(--bip-text-sm) !important; }
+    tr + tr > td { border-top: 1px solid var(--bip-line); }
+    a { display: inline-block; padding-block: .2rem; text-decoration: none; }
+    a:has(.texteSouligne) { color: var(--bip-ink) !important; }
+    a > :is(.texteSouligne, .texteBoldSouligne) { color: inherit !important; text-decoration: none; }
+    a:is(:hover, :focus-visible) { text-decoration: underline; }
+    tr:has(.texteBoldSouligne) > td:first-child:not(:has(*))::before {
+      content: '';
+      display: block;
+      width: .5rem;
+      height: .5rem;
+      background: var(--bip-accent);
+      border-radius: 50%;
+    }
+    .texteBoldSouligne, .texteBold { font-weight: 750; }
+
+    @media (max-width: 39rem) {
+      tr:not([hidden]) {
+        display: grid;
+        grid-template-columns: .75rem minmax(0, 1fr);
+        padding-block: .55rem;
+      }
+      tr + tr { border-top: 1px solid var(--bip-line); }
+      td, tr + tr > td { border: 0; padding-block: 0; }
+      td:first-child { align-self: center; }
+      td[align='right'] { grid-column: 2; text-align: left; }
+    }
+  }
+
+  // Dossier summary and its embedded detail tables.
+  [data-bip-popup] {
+    position: absolute !important;
+    z-index: 100 !important;
+    max-height: min(60vh, 23rem);
+    overflow: auto;
+    left: var(--bip-left, 0) !important;
+    top: var(--bip-top, 0) !important;
+    width: min(19rem, 100vw - 1rem) !important;
+    padding: .35rem;
+    box-sizing: border-box;
+    background: var(--bip-surface) !important;
+    border: 1px solid var(--bip-line) !important;
+    box-shadow: 0 .45rem 1.5rem #18142e23;
+    border-radius: var(--bip-radius);
+
+    &[data-bip-popup='keyboard'] { visibility: visible !important; }
+    > a { display: block; border-radius: var(--bip-radius-sm); }
+    > a > div {
+      box-sizing: border-box;
+      width: auto !important;
+      padding: .6rem .8rem !important;
+      border-radius: var(--bip-radius-sm);
+      font-size: var(--bip-text-md) !important;
+      color: var(--bip-ink) !important;
+      background: var(--bip-surface) !important;
+    }
+    > a:focus-visible > div { background: var(--bip-wash) !important; }
+    @media (hover: hover) {
+      > a:hover > div { background: var(--bip-wash) !important; }
+    }
+  }
+
+  [data-bip-main] tr:has(> td[width='50%'] + td[width='50%'] > table[border='1']) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+
+    > td {
+      width: auto !important;
+      > table + table { margin-top: 1rem; }
+      table[border='1'] > tbody > tr > td:has(> table) { padding: 0; }
+      table[border='1'] table td { padding: .5rem; }
+      table[border='1'] table[bgcolor='#ccccff' i] {
+        background: var(--bip-bg) !important;
+        border-radius: var(--bip-radius) var(--bip-radius) 0 0;
+        padding: .35rem;
+      }
+      table[border='1'] table[bgcolor='#ffffff' i] tr + tr td {
+        border-top: 1px solid var(--bip-line);
+      }
+      form[name='imprimer'] { margin: 0; }
+    }
+  }
+
+  // Keep the technical page code and the accessibility statement readable.
+  body > table[bgcolor='#eeeeff' i], body > center > .bip-accessibility {
+    margin: .85rem auto 0;
+    color: var(--bip-copy) !important;
+    font-size: var(--bip-text-xs) !important;
+    text-align: center;
+  }
+
+  body > center > .bip-accessibility {
+    display: block !important;
+    font-size: var(--bip-text-xs) !important;
+    color: light-dark(#666e86, #a4abc6) !important;
+    cursor: help;
+  }
+  body > table[bgcolor='#eeeeff' i] + center > .bip-accessibility { margin-top: .2rem; }
+
+  @media (max-width: 66rem) {
+    [data-bip-main] tr:has(> td[width='50%'] + td[width='50%'] > table[border='1']) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 39rem) {
+    form[name='formmail'] [data-bip-email] {
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      gap: .35rem;
+      [data-bip-link] { grid-column: 1 / -1; }
+    }
+    [data-bip-mailbar] {
+      .sousMenuCourrier { width: 100%; }
+      td:has([data-bip-link]) {
+        flex: auto;
+        > a { flex: 1 0 42%; }
+      }
+    }
+    [data-bip-main] .infoMessages td[width='25%'] { width: auto; }
+  }
+}

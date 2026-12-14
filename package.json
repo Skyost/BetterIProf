@@ -1,0 +1,35 @@
+{
+  "name": "better-i-prof",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Un coup de crayon sur l’interface d’I-Prof.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "build": "npm run typecheck && node scripts/build.ts",
+    "dev": "node --watch --watch-path=extension --watch-path=demo --watch-path=scripts scripts/build.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint . --max-warnings=0",
+    "lint:fix": "npm run lint -- --fix",
+    "test": "npm run build && node --test test/*.test.ts",
+    "check": "npm run lint && npm test"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@fontsource-variable/dm-sans": "^5.3.1",
+    "@resvg/resvg-js": "^2.6.2",
+    "@stylistic/eslint-plugin": "^6.1.0",
+    "@types/chrome": "^0.3.10",
+    "@types/node": "^22.20.8",
+    "axe-core": "^4.14.1",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.17.0",
+    "fflate": "^0.8.4",
+    "playwright": "^1.65.1",
+    "sass": "^1.109.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.75.0"
+  }
+}

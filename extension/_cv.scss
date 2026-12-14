@@ -1,0 +1,349 @@
+@use 'base';
+
+// The V4 CV mixes fixed-width layout tables, record tables and nested forms.
+// A native row with a colspan would squeeze a grid row into a single
+// anonymous table cell. Give both kinds of rows the full width.
+@mixin full-width-rows {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  > tbody {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    > tr > td[colspan]:only-child { display: block; width: auto; }
+  }
+}
+
+@mixin pages {
+  [data-bip-main='cv'] {
+    --bip-gaia: light-dark(#fff0b7, #524426);
+    --bip-gaia-ink: light-dark(#714800, #ffe39c);
+    --bip-remove: light-dark(#b32942, #ff9aab);
+
+    table { border-spacing: 0; }
+    table[width] { width: 100% !important; }
+    > table:not([data-bip-tabs]) { table-layout: fixed; }
+    td.cellule { padding: .6rem .8rem; vertical-align: middle; }
+    td.cellule:has(> table), td.cellule:empty { padding: 0; }
+
+    @media (min-width: 52.01rem) {
+      [data-bip-tabs] > tbody > tr {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        > td { display: flex; }
+        [data-bip-link], .bip-tab { width: 100%; }
+        .bip-tab { justify-content: center; text-align: center; height: 100%; }
+      }
+    }
+
+    td.cellule[bgcolor='#cfcfff' i], tr[bgcolor='#0000aa' i] > td {
+      padding: .75rem 1rem;
+      background: var(--bip-wash) !important;
+      color: var(--bip-ink) !important;
+      text-align: left;
+      font-weight: 750;
+      border-radius: var(--bip-radius);
+    }
+    font[color='#0000aa' i] { color: inherit !important; }
+    td.infoMessagesBlc {
+      @include base.empty-state;
+      br:first-child { display: none; }
+      b { font-weight: 450; }
+    }
+
+    .bip-cv-label {
+      display: block !important;
+      color: var(--bip-copy) !important;
+      font-size: var(--bip-text-xs) !important;
+      font-weight: 650;
+    }
+
+    .bip-training-type, .bip-gaia {
+      display: inline-block !important;
+      padding: .1rem .42rem;
+      margin-right: .4rem;
+      border-radius: var(--bip-radius-sm);
+      font-size: var(--bip-text-xs) !important;
+      font-weight: 750;
+      background: var(--bip-wash);
+      color: var(--bip-accent) !important;
+    }
+    .bip-gaia { background: var(--bip-gaia); color: var(--bip-gaia-ink) !important; }
+    .bip-gaia-key {
+      display: inline-block !important;
+      width: .9rem;
+      height: .9rem;
+      vertical-align: middle;
+      border: 1px solid var(--bip-gaia-ink);
+      border-radius: var(--bip-radius-sm);
+      background: var(--bip-gaia);
+      font-size: 0 !important;
+    }
+
+    .bip-remove {
+      display: inline-flex !important;
+      justify-content: center;
+      align-items: center;
+      vertical-align: middle;
+      color: var(--bip-remove) !important;
+      font-size: 0 !important;
+      svg { width: 1.05rem; height: 1.05rem; }
+    }
+    a .bip-remove {
+      width: 2.65rem;
+      height: 2.65rem;
+      background: light-dark(#fff1f3, #452e40);
+      border-radius: var(--bip-radius);
+      &:hover { box-shadow: inset 0 0 0 1px var(--bip-remove); }
+    }
+
+    // Display records without moving the links, file fields or submitters.
+    [data-bip-cv-entry] {
+      display: grid;
+      align-items: center;
+      gap: .4rem 1rem;
+      padding: .85rem;
+      border-bottom: 1px solid var(--bip-line);
+      background: var(--bip-surface) !important;
+      > td, table td {
+        padding: 0;
+        width: auto;
+        height: auto;
+        min-width: 0;
+        line-height: 1.5 !important;
+        text-align: left;
+        font-size: var(--bip-text-md) !important;
+        color: var(--bip-ink) !important;
+        background: transparent !important;
+      }
+      table { width: 100%; }
+      > td:last-child, > td:last-child td { text-align: right; }
+    }
+
+    [data-bip-cv-entry='diploma'], [data-bip-cv-entry='preview'] {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+      gap: .7rem 1rem;
+      overflow-wrap: anywhere;
+    }
+    [data-bip-cv-entry='diploma'] {
+      position: relative;
+      padding: 1rem 4rem 1rem 1rem;
+      > td:last-child:has([data-bip-link='remove']) {
+        position: absolute;
+        top: 1rem;
+        right: .75rem;
+      }
+    }
+
+    [data-bip-cv-entry='activity'] { grid-template-columns: minmax(0, 1fr) auto; }
+
+    table:has(> tbody > :is([data-bip-cv-entry='training'], [data-bip-cv-entry='preview'])) {
+      @include full-width-rows;
+    }
+
+    [data-bip-cv-entry='training'] {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) auto auto auto;
+      > td:first-child:not(:has(*)) { display: none; }
+      > td:nth-child(2) { font-weight: 650; }
+      > td:nth-child(2), > td:nth-child(3) { overflow-wrap: anywhere; }
+      > td:nth-child(4), > td:nth-child(5) { white-space: nowrap; font-variant-numeric: tabular-nums; }
+    }
+    tr[bgcolor='#ffffdd' i] {
+      background: transparent !important;
+      border-left: .25rem solid var(--bip-gaia);
+    }
+    tr:has(> td[colspan='2'] + td.cellule + td[colspan='3']) {
+      display: block;
+      td { display: block; font-size: var(--bip-text-md) !important; }
+      td[colspan]:not(:has(*)) { display: none; }
+    }
+
+    // Keep the help text and its example icons next to the Add action.
+    tr:has(> td > a > img[src*='b_ajouter_' i]) {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .75rem;
+      align-items: center;
+      padding-top: 1rem;
+      td { padding: 0; }
+      td:first-child { flex: 1 1 18rem; font-size: var(--bip-text-sm) !important; }
+      hr { display: none; }
+      .bip-button { gap: .4rem; }
+    }
+
+    // The CV preview uses nested tables for contact details and each section.
+    table[border='1']:has(img[src*='b_imprimerTel' i]) {
+      td { font-size: var(--bip-text-md) !important; }
+      td[width='65%'] { overflow-wrap: anywhere; }
+      td:has(> a > img[src*='b_imprimerTel' i]) { text-align: center; padding: 1rem; }
+
+      // Stack contact, career and assignment details on small screens.
+      @media (max-width: 68rem) {
+        table:has(> tbody > tr > td[width='65%'] + td[width='35%']) {
+          @include full-width-rows;
+        }
+      }
+      tr:has(> td[width='65%']),
+      td[colspan='2'] > table:where(:not(:has([data-bip-cv-entry='preview']))) > tbody > tr {
+        @media (width > 68rem) {
+          & + tr > td { border-top: 1px solid var(--bip-line); }
+        }
+        @media (max-width: 68rem) {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr);
+          padding: .5rem .85rem;
+          & + tr { border-top: 1px solid var(--bip-line); }
+          > td { width: auto; padding: .15rem 0; text-align: left; }
+        }
+      }
+
+      // Short trainings: the training scheme becomes a small overline above its module.
+      table:has(> tbody > tr > td[width='20%'] + td[width='60%']) > tbody > tr {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto 5.5rem;
+        align-items: baseline;
+        column-gap: 1rem;
+        padding: .65rem .85rem;
+        & + tr { border-top: 1px solid var(--bip-line); }
+        > td {
+          width: auto;
+          padding: 0;
+          border-top: none;
+          text-align: left;
+        }
+        > td[width='20%'] {
+          grid-column: 1 / -1;
+          white-space: normal;
+          color: var(--bip-copy) !important;
+          font-size: var(--bip-text-xs) !important;
+          font-weight: 650;
+          letter-spacing: .03em;
+        }
+        > td[width='60%'] { font-weight: 650; color: var(--bip-ink) !important; }
+        > td[width='10%'] {
+          white-space: nowrap;
+          color: var(--bip-copy) !important;
+          font-size: var(--bip-text-sm) !important;
+          font-variant-numeric: tabular-nums;
+        }
+        > td[width='10%']:last-child { text-align: right; }
+        @media (max-width: 39rem) {
+          grid-template-columns: minmax(0, 1fr) auto;
+          > td[width='60%'] { grid-column: 1 / -1; margin-bottom: .2rem; }
+        }
+        // V4 sometimes puts the provider on a separate line under the module.
+        &:has(> td.cellule + td[colspan='2']) {
+          display: flex;
+          gap: 0;
+          padding-top: 0;
+          border-top: none;
+          > td { font-size: var(--bip-text-sm) !important; }
+        }
+      }
+    }
+
+    @media (max-width: 68rem) {
+      [data-bip-cv-entry='training'] {
+        grid-template-columns: minmax(0, 1fr) auto;
+        > td:nth-child(2), > td:nth-child(3) { grid-column: 1; }
+        > td:nth-child(4), > td:nth-child(5) { font-size: var(--bip-text-sm) !important; color: var(--bip-copy) !important; }
+        > td:last-child { grid-column: 2; grid-row: 1 / 3; }
+      }
+    }
+
+    table:has(> tbody > [data-bip-cv-entry='preview']) {
+      container-type: inline-size;
+      > tbody > tr > td[colspan='3'] {
+        padding: .8rem .85rem 1.1rem;
+        color: var(--bip-copy) !important;
+        font-size: var(--bip-text-xs) !important;
+      }
+      [data-bip-cv-entry='preview'] {
+        border-bottom: 0;
+        & + tr { border-top: 1px solid var(--bip-line); }
+        > td.cellule {
+          width: auto;
+          padding: 0;
+          text-align: left;
+          &:first-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
+          &:nth-child(-n + 2) { font-weight: 650; }
+        }
+        @container (min-width: 42rem) {
+          grid-template-columns: 5rem minmax(0, 1.25fr) minmax(0, 1.1fr) minmax(0, 1fr);
+          .bip-cv-label { margin-bottom: .35rem; }
+          // Keep the labels accessible while showing one header for aligned columns.
+          & + tr .bip-cv-label {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+          }
+        }
+        @container (max-width: 27rem) {
+          grid-template-columns: minmax(0, 1fr);
+          row-gap: .5rem;
+        }
+        @container (width < 42rem) {
+          > [data-bip-cv-empty] { display: none; }
+        }
+      }
+    }
+
+    @media (max-width: 39rem) {
+      [data-bip-cv-entry='diploma'] {
+        grid-template-columns: minmax(0, 1fr);
+        padding: .85rem;
+      }
+      [data-bip-cv-entry='diploma'] > td:nth-child(2) { padding-right: 3rem; min-height: 2.8rem; }
+      [data-bip-cv-entry] { column-gap: .55rem; padding-inline: .5rem; }
+      [data-bip-cv-entry='training'] > td:nth-child(5) { text-align: right; }
+    }
+  }
+
+  [data-bip-main='cv'][data-bip-cv-editor] {
+    table[bgcolor='#ccccff' i] { background: transparent !important; border: 0; padding: 0; }
+    table[border='1'] > tbody > tr > td:has(> table) { padding: 0; }
+    tr[bgcolor='#0000aa' i] { background: transparent !important; }
+    .bip-category { display: block !important; margin-bottom: .15rem; }
+    :is(select, input, textarea) { box-sizing: border-box; max-width: 100%; }
+    :is(select[name='categorie'], textarea, input[name='adresseUrl']) { width: 100%; min-width: 0; }
+    textarea { resize: vertical; }
+    input[type='file'] {
+      width: 100%;
+      font-size: var(--bip-text-md) !important;
+      &::file-selector-button { @include base.file-button; }
+    }
+    table:has(> tbody > tr > td > :is(textarea, select[name='annee'], input[name='description'])) {
+      table-layout: fixed;
+      > tbody > tr {
+        display: grid;
+        grid-template-columns: 12rem minmax(0, 1fr);
+        align-items: center;
+        > td { width: auto; min-width: 0; }
+        > td:empty { display: none; }
+        > td[colspan='4'], > td:only-child { grid-column: 1 / -1; font-size: var(--bip-text-sm) !important; }
+      }
+      @media (max-width: 65rem) {
+        > tbody > tr {
+          grid-template-columns: minmax(0, 1fr);
+          td { padding: .3rem 0; }
+          td:first-child, td:has(+ td > select) { font-weight: 650; }
+          select { width: 100%; }
+        }
+      }
+    }
+    tr:has(> td > a > img[src*='b_valider_' i]) {
+      display: flex;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: .6rem;
+      margin-top: 1rem;
+      td { padding: 0; }
+      @media (max-width: 39rem) {
+        td, a, .bip-button { width: 100%; justify-content: center; }
+      }
+    }
+  }
+}

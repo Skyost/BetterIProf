@@ -1,0 +1,48 @@
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+    - if: '$CI_COMMIT_TAG =~ /^v[0-9]+\.[0-9]+\.[0-9]+$/'
+
+stages: [test, deploy]
+
+verify:
+  stage: test
+  # Garder cette version alignée sur celle de Playwright dans package-lock.json.
+  image: mcr.microsoft.com/playwright:v1.65.1-noble
+  script:
+    - unset WEB_EXT_API_KEY WEB_EXT_API_SECRET
+    - npm ci --no-audit --no-fund
+    - npm run check
+    - npx --yes web-ext@10.10.0 lint --source-dir dist/firefox --warnings-as-errors
+  artifacts:
+    expire_in: 1 week
+    paths:
+      - dist/
+
+demo:
+  stage: deploy
+  image: alpine:3.22
+  needs: [verify]
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+  script:
+    - mkdir -p public
+    - cp dist/demo.html public/index.html
+    - cp dist/better-i-prof-chrome.zip dist/better-i-prof-firefox.zip public/
+  pages:
+    publish: public
+
+release:
+  stage: deploy
+  image: node:22-bookworm
+  needs: [verify]
+  rules:
+    - if: '$CI_COMMIT_TAG =~ /^v[0-9]+\.[0-9]+\.[0-9]+$/'
+      when: manual
+  resource_group: release
+  variables:
+    GIT_DEPTH: "0"
+  script:
+    - git merge-base --is-ancestor HEAD "origin/$CI_DEFAULT_BRANCH"
+    - node scripts/release.ts
