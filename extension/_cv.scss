@@ -36,6 +36,7 @@
       }
     }
 
+    tr[bgcolor='#0000aa' i] { background: transparent !important; }
     td.cellule[bgcolor='#cfcfff' i], tr[bgcolor='#0000aa' i] > td {
       padding: .75rem 1rem;
       background: var(--bip-wash) !important;
@@ -138,8 +139,12 @@
 
     [data-bip-cv-entry='activity'] { grid-template-columns: minmax(0, 1fr) auto; }
 
-    table:has(> tbody > :is([data-bip-cv-entry='training'], [data-bip-cv-entry='preview'])) {
+    // V4 gives the diploma list no width, inside a fixed table whose first row
+    // spans six columns: both would squeeze the records into one column.
+    table:has(> tbody > [data-bip-cv-entry]),
+    table:has(> tbody > tr > td > table > tbody > [data-bip-cv-entry='diploma']) {
       @include full-width-rows;
+      > tbody > tr > td.cellule:only-child { display: block; }
     }
 
     [data-bip-cv-entry='training'] {

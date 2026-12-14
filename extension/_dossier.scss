@@ -279,11 +279,24 @@
           font-size: var(--bip-text-sm) !important;
         }
       }
-      div > table[bgcolor='green'] td:last-child { white-space: normal; width: auto; }
+      // Same specificity as the rule above that fixes the date column.
+      div > table[bgcolor='green']:has(> tbody > tr > td[width='14%']) {
+        td:last-child { white-space: normal; width: auto; }
+        // The empty first cell only reserves room for the triangles.
+        td[width='3%'] { display: none; }
+        // "Corps/Grades/Echelons" has no break opportunity.
+        td[width='86%'] {
+          border-radius: var(--bip-radius) 0 0 var(--bip-radius);
+          overflow-wrap: anywhere;
+          &, font { font-size: var(--bip-text-sm) !important; }
+        }
+        td { padding-inline: .5rem; }
+      }
     }
     [data-bip-panel='seniority'] table:has(> tbody > tr > td[bgcolor='#330099' i]) {
       font-size: var(--bip-text-md) !important;
-      td:not([bgcolor]) { padding-inline: .2rem; }
+      td:not([bgcolor='#330099' i]) { padding-inline: .2rem; }
+      td[bgcolor='#330099' i] { padding-inline: .6rem; }
       td[width='2%'], td[width='3%'] { padding: 0; }
       td[align='right'] { padding-right: .35rem; }
     }

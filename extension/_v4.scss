@@ -393,6 +393,19 @@
     }
   }
 
+  // On phones, each line of the administrative situation puts its label above
+  // the value and date. A 20% "Depuis" heading would also force 320px.
+  @media (max-width: 39rem) {
+    [data-bip-main] tr:has(> td[width='50%'] + td[width='50%'] > table[border='1']) table[border='1'] table {
+      :is(td, th) { width: auto !important; }
+      &[bgcolor='#ffffff' i] tr {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        > td:first-child { grid-column: 1 / -1; padding-bottom: 0; font-weight: 650; }
+      }
+    }
+  }
+
   @media (max-width: 39rem) {
     form[name='formmail'] [data-bip-email] {
       grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
