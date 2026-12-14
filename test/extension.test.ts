@@ -41,6 +41,21 @@ test('each ZIP is loadable from its root and contains only the extension', () =>
   }
 })
 
+test('both extensions and the offline demo include the project and font licenses', () => {
+  const notices = {
+    'LICENSE.txt': readFileSync('LICENSE'),
+    'DM-Sans-LICENSE.txt': readFileSync('node_modules/@fontsource-variable/dm-sans/LICENSE')
+  }
+  const demo = readFileSync('dist/demo.html', 'utf8')
+  for (const browser of ['chrome', 'firefox']) {
+    const archive = unzipSync(readFileSync(`dist/better-i-prof-${browser}.zip`))
+    for (const [name, notice] of Object.entries(notices)) {
+      assert.ok(notice.equals(archive[name]!), `${browser}/${name}`)
+      assert.ok(demo.includes(notice.toString()), name)
+    }
+  }
+})
+
 async function audit(page: Page) {
   await page.evaluate(axe.source)
   const issues = await page.evaluate(async () => (await axe.run()).violations.map(issue => ({

@@ -107,6 +107,10 @@ La démo compilée, `dist/demo.html`, fonctionne aussi hors ligne. Le [pipeline 
 
 </details>
 
+## Licence
+
+Better I-Prof est distribué sous [licence MIT](LICENSE) © 2026 Hugo Delaunay. La police DM Sans conserve sa licence SIL Open Font License 1.1. Les deux licences accompagnent les extensions et la démo autonome.
+
 ## 🙏 Sources
 
 La reconstitution d’I-Prof V4 s’appuie sur [l’aide I-Prof](https://iprof.adc.education.fr/iprof/aide/Enseignant/IP-E-ECR06_Services.htm), des [captures de l’accueil et des services](https://www.snalc-versailles.fr/uploads/annexes-mouvement-inter-departemental-des-enseignants-du-premier-degre-rs-2023-95.pdf#page=4), la [notice de connexion dans l’Eure](https://27-site.fsu-snuipp.fr/IMG/pdf/annexe_1_-_saisie_des_voeux.pdf#page=2) et les sélecteurs HTML observables dans [iProf Beautifier](https://github.com/bibear/iProf-Beautifier).

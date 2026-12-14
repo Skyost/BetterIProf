@@ -26,6 +26,8 @@ async function bundle(entry: string) {
 }
 
 const font = 'node_modules/@fontsource-variable/dm-sans'
+const license = readFileSync('LICENSE', 'utf8')
+const fontLicense = readFileSync(`${font}/LICENSE`, 'utf8')
 const assets = {
   font: readFileSync(`${font}/files/dm-sans-latin-wght-normal.woff2`),
   logo: readFileSync('extension/icons/plane.svg'),
@@ -45,7 +47,8 @@ const files: Record<string, Uint8Array> = {
   'popup.html': readFileSync('extension/popup.html'),
   'popup.js': await bundle('extension/popup.ts'),
   'popup.css': stylesheet('extension/popup.scss'),
-  'DM-Sans-LICENSE.txt': readFileSync(`${font}/LICENSE`)
+  'LICENSE.txt': strToU8(license),
+  'DM-Sans-LICENSE.txt': strToU8(fontLicense)
 }
 for (const [size, path] of Object.entries(manifest.icons)) {
   files[path] = new Resvg(assets.logo, { fitTo: { mode: 'width', value: Number(size) } }).render().asPng()
@@ -73,8 +76,13 @@ for (const browser of ['chrome', 'firefox']) {
   write(`dist/better-i-prof-${browser}.zip`, zipSync(files, { mtime: new Date(2020, 0, 1) }))
 }
 
+// The standalone demo embeds both the extension and the font.
 const demo = readFileSync('demo/index.html', 'utf8')
-  .replace('/* STYLE */', () => compile('demo/demo.scss').css + '\n' + new TextDecoder().decode(files['content.css']))
+  .replace('/* STYLE */', () => [
+    `/*!\n${license}\n${fontLicense}\n*/`,
+    compile('demo/demo.scss').css,
+    new TextDecoder().decode(files['content.css'])
+  ].join('\n'))
 const script = new TextDecoder().decode(await bundle('demo/demo.ts'))
 write('dist/demo.html', demo.replace('/* SCRIPT */', () => script))
 console.log('Better I-Prof ' + version + ' • dist/chrome, dist/firefox, ZIP et dist/demo.html')

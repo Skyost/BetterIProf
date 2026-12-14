@@ -2,6 +2,7 @@
   "name": "better-i-prof",
   "private": true,
   "version": "0.1.0",
+  "license": "MIT",
   "description": "Un coup de crayon sur l’interface d’I-Prof.",
   "type": "module",
   "engines": {

@@ -42,6 +42,7 @@ if (WEB_EXT_API_KEY || WEB_EXT_API_SECRET) {
     'dist/sources.zip',
     'HEAD',
     '--',
+    'LICENSE',
     'README.md',
     'package.json',
     'package-lock.json',
