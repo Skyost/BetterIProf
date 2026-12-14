@@ -19,6 +19,7 @@ const changes: (() => void)[] = []
 const detailTitles = new Map([
   ['dossier_carriere_notation', 'Notation'],
   ['dossier_carriere_positionconge', 'Positions et congés'],
+  ['dossier_carriere_modaliteservice', 'Modalités de service'],
   ['consultation_rapports_inspection', 'Rapports d’inspection'],
   ['anciens_rapports_inspection', 'Anciens rapports d’inspection'],
   ['cv_editer', 'Éditer votre CV'],
@@ -159,6 +160,10 @@ function decorate(image: HTMLImageElement, label: string, style: string, glyph?:
   if (!label || image.hasAttribute('usemap') || image.hasAttribute('onclick')
     || (link && (link.textContent?.trim() || link.querySelectorAll('img').length !== 1))) {
     return
+  }
+  // Some V4 alt texts start in lower case, such as "signaler un changement".
+  if (style === 'button' || style === 'tab') {
+    label = label.charAt(0).toLocaleUpperCase('fr') + label.slice(1)
   }
   const span = addition('span', style, label)
   if (glyph) {
@@ -371,12 +376,23 @@ function archiveResults(main: HTMLElement) {
         }
       }
     }
-    for (const row of table.rows) {
-      if (row === header || row.cells.length !== header.cells.length) {
+    // V4 adds an empty trailing heading that no result row fills.
+    const rows = Array.from(table.rows).filter(row => row !== header)
+    const columns = Math.max(0, ...rows.map(row => row.cells.length))
+    for (const cell of Array.from(header.cells).slice(columns)) {
+      if (columns && !cell.children.length && !cell.textContent.trim()) {
+        mark(cell, 'folded')
+      }
+    }
+    for (const row of rows) {
+      if (row.cells.length !== columns) {
         continue
       }
       for (const cell of row.cells) {
-        mark(cell, 'column', header.cells[cell.cellIndex]!.textContent.trim())
+        const label = header.cells[cell.cellIndex]?.textContent.trim()
+        if (label) {
+          mark(cell, 'column', label)
+        }
       }
     }
   }
@@ -590,6 +606,19 @@ function serviceItem(image: HTMLImageElement) {
     return
   }
   mark(row, 'service')
+  // V4's empty spacer rows would add a grid gap on each side of every card.
+  for (const spacer of [row.previousElementSibling, row.nextElementSibling]) {
+    if (spacer instanceof HTMLTableRowElement && !spacer.hasAttribute('data-bip-folded')
+      && !spacer.textContent.trim() && !spacer.querySelector('img,input,select,textarea,a,form')) {
+      mark(spacer, 'folded')
+    }
+  }
+  // A follow-up row without an arrow, such as the career appointment guide, belongs to this card.
+  const more = row.nextElementSibling
+  if (more instanceof HTMLTableRowElement && more.cells.length === row.cells.length && more.textContent.trim()
+    && !more.cells[0]!.textContent.trim() && !more.querySelector('img,form,h2,h3')) {
+    mark(more, 'service-more')
+  }
   const text = content.textContent.trim()
   const title = serviceTitles.find(([pattern]) => pattern.test(text))?.[1]
   if (title && !content.querySelector('h2,h3') && !text.startsWith(title)) {

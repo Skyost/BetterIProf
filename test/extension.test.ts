@@ -166,6 +166,7 @@ test('loaded Chromium extension on intercepted I-Prof pages', async (t) => {
       Dossier_Carriere_CorpsGradeEch: 'Carrière',
       Dossier_Carriere_Notation: 'Notation',
       Dossier_Carriere_PositionConge: 'Positions et congés',
+      Dossier_Carriere_ModaliteService: 'Modalités de service',
       Consultation_Rapports_Inspection: 'Rapports d’inspection',
       Anciens_Rapports_Inspection: 'Anciens rapports d’inspection'
     })) {
@@ -416,6 +417,13 @@ test('loaded Chromium extension on intercepted I-Prof pages', async (t) => {
           assert.equal(await page.locator('a.lienInfo:visible').count(), 3)
         }
       }
+      // A single-row table is content, not a heading: it keeps the body colours.
+      html = fixture('cessation')
+      await page.goto(normandie)
+      await page.locator('[data-bip-main=perspectives]').waitFor()
+      await assertFits(page)
+      const lone = await page.locator('[data-bip-main] table.info2 td').evaluate(cell => getComputedStyle(cell).backgroundColor)
+      assert.equal(lone, reference!.body.backgroundColor)
     }
   })
 
@@ -572,12 +580,22 @@ test('loaded Chromium extension on intercepted I-Prof pages', async (t) => {
     assert.equal(await page.locator('.bip-banner').count(), 0)
     assert.equal(await archives.locator('th[aria-sort]').getAttribute('aria-sort'), 'ascending')
     assert.equal(await archives.getByRole('link', { name: 'Sujet – Tri décroissant' }).getAttribute('href'), '#archives')
-    assert.equal(await archives.locator('td[data-bip-column]').count(), 5)
+    // Like V4: an attachment column without heading and a trailing empty heading.
+    assert.equal(await archives.locator('td[data-bip-column]').count(), 10)
+    assert.equal(await archives.locator('th[data-bip-folded]').count(), 1)
     await archives.getByLabel('Filtrer par texte').check()
     await archives.getByLabel('Texte recherché').fill('Affectation')
     for (const width of [1280, 320]) {
       await page.setViewportSize({ width, height: 900 })
       await assertFits(page)
+      if (width > 1000) {
+        const results = archives.locator('[data-bip-results]')
+        const [attachment, subject] = await results.locator('tr:last-child > td').evaluateAll(cells => cells.map(cell => cell.getBoundingClientRect()))
+        const row = await results.locator('tr:last-child').boundingBox()
+        const table = await results.boundingBox()
+        assert.ok(attachment && subject && attachment.width < 60 && subject.width > attachment.width * 2, 'columns sized by content')
+        assert.ok(row && table && Math.abs(row.width - table.width) < 3, 'rows fill the table')
+      }
       const heading = await archives.getByText('Archives de votre messagerie').boundingBox()
       assert.ok(heading && heading.height < 90 && heading.width > 145)
       assert.ok(await archives.evaluate(el => el.scrollWidth <= el.clientWidth + 1))
@@ -683,6 +701,18 @@ test('loaded Chromium extension on intercepted I-Prof pages', async (t) => {
       }
       if (section === 'services') {
         assert.equal(await page.locator('[data-bip-service]').count(), 2)
+        // V4's spacer rows between services must not widen the gap between cards.
+        const gaps = await page.locator('table:has(> tbody > [data-bip-service]) > tbody').evaluate((body) => {
+          const boxes = Array.from(body.children).filter(row => row.getClientRects().length).map(row => row.getBoundingClientRect())
+          return boxes.slice(1).map((box, index) => box.top - boxes[index]!.bottom)
+        })
+        assert.equal(gaps.length, 2)
+        assert.ok(gaps.every(gap => gap < 20), 'cards stay close')
+        // A follow-up row without an arrow continues the card above it.
+        const [card, more] = await page.locator('[data-bip-service]:has(+ [data-bip-service-more]), [data-bip-service-more]').evaluateAll(rows => rows.map(row => row.getBoundingClientRect()))
+        assert.ok(card && more && Math.abs(more.top - card.bottom) < 1 && Math.abs(more.left - card.left) < 1 && Math.abs(more.width - card.width) < 1, 'one card')
+        const [title, link] = await page.locator('.bip-service-title, [data-bip-service-more] a').evaluateAll(nodes => nodes.slice(0, 2).map(node => node.getBoundingClientRect().left))
+        assert.ok(title !== undefined && link !== undefined && Math.abs(title - link) < 2, 'text aligned')
         assert.ok(await page.getByRole('heading', { name: 'Mutations' }).isVisible())
         assert.equal(await page.getByRole('link', { name: 'SIAM' }).getAttribute('href'), '#siam')
         await page.locator('select').selectOption({ index: 1 })

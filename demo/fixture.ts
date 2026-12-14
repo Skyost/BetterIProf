@@ -104,15 +104,20 @@ const pages: Record<string, string> = {
       <a href="#valider">${picture('Rechercher', 'loupe2.gif', '')} Lancer la recherche</a><output></output>
     </form>
     <form name="f_message_tri"><table class="stripe" width="100%">
-      <tr>${['Sujet', 'Date', 'Thème', 'Émetteur', 'Destinataire'].map((title, index) =>
+      <tr><th></th>${['Sujet', 'Date', 'Thème', 'Émetteur', 'Destinataire'].map((title, index) =>
         `<th scope="col">${title}
           ${index ? `<a href="#archives">${picture('ASC', 'tri_ASC_off.gif')}</a>` : picture('ASC', 'tri_ASC_on.gif')}
-          <a href="#archives">${picture('DESC', 'tri_DESC_off.gif')}</a></th>`).join('')}</tr>
-      <tr><td><a href="#message">Affectation pour la rentrée</a></td><td>12/06/2026</td><td>Carrière</td>
+          <a href="#archives">${picture('DESC', 'tri_DESC_off.gif')}</a></th>`).join('')}<th></th></tr>
+      <tr><td></td><td><a href="#message">Affectation pour la rentrée</a></td><td>12/06/2026</td><td>Carrière</td>
         <td>Secrétariat</td><td><a href="#message">${picture('Afficher les détails du message', 'loupe2.gif')}</a></td></tr>
+      <tr><td>${picture('Au moins une pièce est jointe au message', 'trombone.gif')}</td><td><a href="#message">Stages prévus mais non affichés</a></td>
+        <td>30/09/2025</td><td>Formation</td><td>Secrétariat</td><td><a href="#message">${picture('Afficher les détails du message', 'loupe2.gif')}</a></td></tr>
     </table></form>`,
   services: `<p class="service">Services de gestion de votre carrière</p><table width="100%" cellspacing="5" cellpadding="0" role="presentation" class="corpsService">
+    <tr><td colspan="2">&nbsp;</td></tr>
     <tr><td width="30"><img alt="" width="23" height="25" src="${source('fleche.jpg')}"></td><td><a href="#siam">SIAM</a> – Demandes de mutation</td></tr>
+    <tr><td></td><td><a href="#guides">Consulter le guide des mutations</a></td></tr>
+    <tr><td colspan="2">&nbsp;</td></tr>
     <tr><td width="30"><img alt="" width="23" height="25" src="${source('fleche.jpg')}"></td><td><form><label for="promotion">Campagne de promotion</label>
       <select name="promotion" id="promotion"><option>Hors classe</option><option>Classe exceptionnelle</option></select>
       <input type="submit" value="OK"> <output></output></form></td></tr></table>`,
@@ -290,7 +295,11 @@ function perspectives(tab: string) {
     </table>`,
     'autres-affectations': links('Changer d’affectation', ['le mouvement interacadémique', 'les postes spécifiques', 'les missions à l’étranger']),
     'autres-parcours': links('Faire évoluer son parcours professionnel', ['les possibilités de détachement', 'les concours internes', 'les dispositifs de formation']),
-    'cessation': '<p>Les informations sur la fin de carrière figurent dans les guides.</p>'
+    // V4 puts these links in a single-row table, with a leading <br>.
+    'cessation': `<table role="presentation" width="100%" border="0" cellspacing="10" cellpadding="0" class="info2"><tr><td>
+      <br> • la <a class="lienInfo" href="#guides">disponibilité</a><br><br>
+      • la <a class="lienInfo" href="#guides">démission</a><br><br>
+      • la <a class="lienInfo" href="#guides">retraite</a></td></tr></table>`
   }
   return tabs(perspectiveTabs, tab) + (content[tab] ?? '<p>Choisissez un onglet pour consulter vos perspectives de carrière.</p>')
 }

@@ -132,9 +132,13 @@
       &:hover { background: var(--bip-bg); }
     }
     [data-bip-results] {
-      overflow-wrap: anywhere;
+      // Size columns by content: V4's attachment column needs only an icon.
+      table-layout: auto;
+      overflow-wrap: break-word;
       tbody tr:hover { background: var(--bip-bg) !important; }
       td:first-child { font-weight: 650; }
+      th { white-space: nowrap; }
+      th:empty, td:has(> img:only-child) { width: 1.5rem; }
     }
 
     // Sorting is still available when a result becomes a vertical record.
@@ -146,6 +150,7 @@
         tr + tr { border-top: 1px solid var(--bip-line); }
         tr + tr > td { border: 0; }
         th { display: inline-block; border-radius: var(--bip-radius-sm); margin: .15rem; }
+        :is(th, td):empty { display: none; }
         td[data-bip-column]::before {
           content: attr(data-bip-column);
           display: block;

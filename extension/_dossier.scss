@@ -153,6 +153,25 @@
       }
     }
 
+    // Modalités de service: one table, its heading row, then one row per period.
+    table:has(> tbody > tr > td[width='52%'][bgcolor='#330099' i]) {
+      border-spacing: 0;
+      td { padding: .6rem 1rem; }
+      td[width='52%'] { text-align: left; }
+      td[width='16%'] { white-space: nowrap; font-variant-numeric: tabular-nums; }
+      tr[bgcolor] { background: transparent !important; }
+      tr + tr > td { border-bottom: 1px solid var(--bip-line); }
+      @media (max-width: 39rem) {
+        tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        td { width: auto !important; padding: .35rem .5rem; }
+        td[width='52%'] { grid-column: 1 / -1; }
+        td[bgcolor='#330099' i] { border-radius: 0; }
+        td[bgcolor='#330099' i]:first-child { border-radius: var(--bip-radius) var(--bip-radius) 0 0; }
+        td[bgcolor='#330099' i]:nth-child(2) { border-bottom-left-radius: var(--bip-radius); }
+        td[bgcolor='#330099' i]:last-child { border-bottom-right-radius: var(--bip-radius); }
+      }
+    }
+
     // Notation tables may have only a caption and column headings.
     table:has(> tbody > tr > td.cellule[colspan]) {
       td.cellule[height='100%']:not(:has(*)) { padding: 0; font-size: 0 !important; }

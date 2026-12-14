@@ -79,8 +79,10 @@
         background: var(--bip-surface) !important;
         border-radius: 0 0 var(--bip-radius) var(--bip-radius);
       }
+      > tbody > tr:only-child > td { border-radius: var(--bip-radius); }
 
-      &.info2 > tbody > tr:first-child > td,
+      // A lone row is the content, not a heading (Cessation de fonctions).
+      &.info2 > tbody > tr:first-child:not(:only-child) > td,
       > tbody > tr > td[bgcolor='#eeeeff' i]:first-child {
         background: var(--bip-wash) !important;
         color: var(--bip-ink) !important;
@@ -158,6 +160,26 @@
       a:hover { text-decoration-thickness: .14em; }
       form { margin: 0; }
       select { max-width: 100%; }
+      @media (max-width: 39rem) { gap: .45rem; }
+      &:has(+ [data-bip-service-more]) {
+        border-bottom: 0;
+        border-radius: var(--bip-radius) var(--bip-radius) 0 0;
+        padding-bottom: .35rem;
+      }
+    }
+    // Continue the previous card: same frame, content under its text column.
+    [data-bip-service-more] {
+      display: flex;
+      gap: .75rem;
+      margin-top: -.75rem;
+      @include base.card;
+      border-top: 0;
+      border-radius: 0 0 var(--bip-radius) var(--bip-radius);
+      padding: 0 clamp(.85rem, 2vw, 1.25rem) clamp(.85rem, 2vw, 1.25rem);
+      > td { padding: 0; width: auto; text-align: left; font-size: var(--bip-text-md) !important; line-height: 1.65 !important; }
+      > td:first-child { flex: 0 0 1.375rem; }
+      > td:last-child { flex: 1; min-width: 0; }
+      a:hover { text-decoration-thickness: .14em; }
       @media (max-width: 39rem) { gap: .45rem; }
     }
   }
