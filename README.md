@@ -57,9 +57,11 @@ La [démo en ligne](https://hdelaunay.forge.apps.education.fr/betteriprof/) repr
   <img src="apercu-dossier.png" alt="Onglets du dossier dépliés sur mobile" width="260">
 </p>
 
-## Installation
+## ⚙️ Installation
 
-Les [versions stables](https://forge.apps.education.fr/hdelaunay/betteriprof/-/releases) sont publiées sur La Forge. Pour essayer les derniers changements de la branche `main`, téléchargez les archives de test [Chrome](https://hdelaunay.forge.apps.education.fr/betteriprof/better-i-prof-chrome.zip) ou [Firefox](https://hdelaunay.forge.apps.education.fr/betteriprof/better-i-prof-firefox.zip). Ces archives sont mises à jour après chaque compilation réussie.
+### Versions stables
+
+Les [versions stables](https://forge.apps.education.fr/hdelaunay/betteriprof/-/releases) sont publiées sur La Forge.
 
 - **Chrome** : décompressez `better-i-prof-chrome.zip`. Dans `chrome://extensions`, activez le **mode développeur**, cliquez sur **Charger l’extension non empaquetée** et choisissez le dossier ([aide](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world#load-unpacked)).
 - **Firefox** : ouvrez `better-i-prof-firefox.xpi` s’il est proposé avec la version. Sinon, chargez `better-i-prof-firefox.zip` depuis `about:debugging#/runtime/this-firefox` avec **Charger un module complémentaire temporaire** ([aide](https://extensionworkshop.com/documentation/develop/temporary-installation-in-firefox/)). Ce chargement temporaire prend fin au redémarrage du navigateur.
@@ -67,6 +69,12 @@ Les [versions stables](https://forge.apps.education.fr/hdelaunay/betteriprof/-/r
 Ouvrez ensuite I-Prof comme d’habitude depuis votre portail académique. Si la page était déjà ouverte, terminez vos saisies puis rechargez-la. Si le menu de l’extension signale qu’elle n’a pas accès à I-Prof, cliquez sur **Autoriser sur I-Prof**.
 
 Pour rechercher une mise à jour, ouvrez le menu de Better I-Prof et cliquez sur **Vérifier sur La Forge**. L’extension compare la version installée à la dernière version stable publiée. Si une version plus récente existe, un lien permet de consulter les nouveautés et de télécharger les fichiers. L’installation reste manuelle.
+
+### Versions en développement
+
+Pour essayer les derniers changements de la branche `main`, téléchargez les archives de test [Chrome](https://hdelaunay.forge.apps.education.fr/betteriprof/better-i-prof-chrome.zip) ou [Firefox](https://hdelaunay.forge.apps.education.fr/betteriprof/better-i-prof-firefox.zip). Ces archives sont mises à jour après chaque compilation réussie.
+
+Ensuite, la procédure est la même.
 
 ## 🔒 Vie privée et limites
 
