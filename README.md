@@ -10,7 +10,7 @@ Une extension pour Chrome et Firefox qui offre à I-Prof le relooking qu’il at
 
 [![Vérifications](https://forge.apps.education.fr/hdelaunay/betteriprof/badges/main/pipeline.svg)](https://forge.apps.education.fr/hdelaunay/betteriprof/-/pipelines)
 
-[**Essayer la démo**](https://hdelaunay.forge.apps.education.fr/betteriprof/) · [**Télécharger**](#installation) · [Signaler un problème](https://forge.apps.education.fr/hdelaunay/betteriprof/-/issues)
+[**Essayer la démo**](https://hdelaunay.forge.apps.education.fr/betteriprof/) · [**Télécharger**](#%EF%B8%8F-installation) · [Signaler un problème](https://forge.apps.education.fr/hdelaunay/betteriprof/-/issues)
 
 </div>
 
