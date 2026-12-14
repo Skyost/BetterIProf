@@ -1,12 +1,37 @@
 // Simulate V4's author styles even when the extension is enabled.
-.bandeau, .asection, .sousMenuCourrier { background: #6666ff; color: white; }
+.bandeau, .asection, .sousMenuCourrier { background-color: #6666ff; color: white; }
 .texteSouligne, .texteBoldSouligne { text-decoration: underline; }
 .texteBoldSouligne { font-weight: bold; }
 
 html:not([data-bip]) {
-  body { margin: 0; font: 14px 'Times New Roman', serif; }
-  form { margin: 0; }
-  img { vertical-align: middle; }
+  body { margin: 0; font: 16px 'Times New Roman', serif; background: white; }
+  img, input[type=image] { vertical-align: middle; }
+  form[name=bandeauTop] { margin: 0; }
+  form[name=formmail] { margin-bottom: 1em; }
+  .bandeau, .asection, .texte, .texteSouligne, .texteBold, .texteBoldSouligne {
+    font: 12px Arial, Helvetica, sans-serif;
+  }
+  .texteBold, .texteBoldSouligne { font-weight: bold; }
+  .bandeau img[src*="/s_" i] { margin-block: 8px; }
+  .infoMessages, .infoMessagesBlc, .sousMenuCourrier { font: 10pt Arial, Helvetica, sans-serif; }
+  .infoMessages, .infoMessagesBlc { color: #000099; }
+  .infoMessages { background: #ccccff; }
+  .cellule, .v4-diplomes td { font: 10pt Verdana, Arial, Helvetica, sans-serif; }
+  .v4-diplomes [bgcolor='#0000aa' i] { color: white; text-align: center; }
+  .service { font: 12px Verdana, Arial, sans-serif; }
+  .corpsService { font: 10pt Arial, Helvetica, sans-serif; }
+  .info { font: 10px Helvetica, sans-serif; }
+  .info2 { font: 12px Verdana, Arial, Helvetica, sans-serif; color: #002f2f; }
+  .lienInfo { font: bold 12px Verdana, Arial, Helvetica, sans-serif; color: #6666ff; }
+  .sousMenuCourrier + td img[src$="/archive.gif"] { width: 30px; height: 30px; }
+  .infoMessages:has(> b:only-child) { border-top: 5px solid #f0f0ff; }
+  [bgcolor='#330099' i] { color: white; }
+  img[src$="/o_Perspectives_Cessation_a.gif"] { filter: hue-rotate(60deg) saturate(180%); }
+
+  // Keep the original fixed widths without pushing the demo controls off screen.
+  @media (max-width: 1060px) {
+    body > table:first-of-type { display: block; overflow-x: auto; }
+  }
 }
 
 #demo {

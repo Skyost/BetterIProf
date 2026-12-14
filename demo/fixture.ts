@@ -1,34 +1,46 @@
 // Synthetic V4-like HTML. No remote content, real account or saved session.
+import graphics from './v4.json' with { type: 'json' }
+
 const sections = [
-  ['courrier', 'Votre Courrier', 'Échangez avec votre gestionnaire et retrouvez tous vos messages.'],
-  ['dossier', 'Votre Dossier', 'Consultez votre dossier administratif et signalez un changement de situation.'],
-  ['perspectives', 'Vos Perspectives', 'Découvrez vos perspectives de carrière et les possibilités d’avancement.'],
-  ['cv', 'Votre Curriculum Vitae', 'Complétez votre curriculum vitae avec vos formations, expériences et publications.'],
-  ['services', 'Vos Services', 'Accédez aux services de mutation, de promotion et d’inscription aux concours.'],
-  ['guides', 'Les guides', 'Retrouvez les guides pratiques pour vos démarches administratives.']
+  ['courrier', 'Votre Courrier', 'Échangez avec votre correspondant de gestion, lisez les messages qu’il vous a adressés...'],
+  ['dossier', 'Votre Dossier', 'Consultez votre dossier administratif, signalez vos changements de situation...'],
+  ['perspectives', 'Vos Perspectives', 'Informez-vous sur vos perspectives de carrière...'],
+  ['cv', 'Votre Curriculum Vitae', 'Complétez votre curriculum vitae : précisez vos diplômes, vos expériences professionnelles ou personnelles, vos travaux de recherche, vos publications...'],
+  ['services', 'Vos Services', 'Utilisez les services applicatifs internet : SIAP pour vos demandes de promotion, SIAM pour vos demandes de mutation, SIAC pour vous inscrire à des concours...'],
+  ['guides', 'Les guides', 'Informez-vous sur les procédures de gestion qui vous concernent...']
 ] as const
 
-function vintage(label: string, width: number, active = false) {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="40">
-    <defs>
-      <linearGradient id="g" x2="0" y2="1">
-        <stop stop-color="#fff"/><stop offset=".18" stop-color="${active ? '#30dcd3' : '#908aff'}"/>
-        <stop offset=".67" stop-color="${active ? '#3ddadd' : '#6267f1'}"/><stop offset="1" stop-color="#11133f"/>
-      </linearGradient>
-    </defs>
-    <rect x="3" y="6" width="${width - 6}" height="31" rx="14" fill="url(#g)" stroke="#262663"/>
-    <circle cx="13" cy="12" r="7" fill="url(#g)" stroke="#202040"/>
-    <text x="22" y="27" font-family="Arial,sans-serif" fill="#222" font-size="13">${label}</text>
-    <text x="21" y="26" font-family="Arial,sans-serif" fill="white" font-size="13">${label}</text>
-  </svg>`
-  return 'data:image/svg+xml,' + encodeURIComponent(svg)
+// Only static V4 artwork, embedded for offline use. The extension relies on
+// the original filenames, including those of the few missing states/icons.
+function svg(width: number, height: number, content: string) {
+  return 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">${content}</svg>`)
 }
 
-function picture(label: string, file: string, width = 145, alt = label) {
-  return `<img alt="${alt}" width="${width}" src="${vintage(label, width, file.includes('_on.'))}#/${file}" border="0">`
+const images: Record<string, string> = {
+  ...graphics,
+  's_guides_on.jpg': graphics['s_guides_of.jpg'],
+  'o_perspectives_cessation_a.gif': graphics['o_perspectives_cessation_i.gif'],
+  'e_annuler.gif': graphics['b_annuler_of.gif'],
+  'e_envoyer.gif': svg(93, 30, `<rect x="1" y="2" width="91" height="26" rx="12" fill="#333399" stroke="#9999ff"/>
+    <text x="46" y="20" text-anchor="middle" fill="white" font-family="Arial" font-size="13">Envoyer</text>`),
+  'loupe2.gif': svg(15, 15, '<path d="M9 9l5 5" stroke="navy" stroke-width="3"/><circle cx="6" cy="6" r="5" stroke="navy" fill="#ccf"/>'),
+  'trombone.gif': svg(15, 15, '<path d="M5 8l5-5q3-1 2 2l-7 7q-5 2-3-3l8-8" stroke="#555" fill="none"/>'),
+  'tri_asc_on.gif': svg(12, 12, '<path fill="navy" d="M1 10L6 2l5 8Z"/>'),
+  'tri_asc_off.gif': svg(12, 12, '<path fill="#888" d="M1 10L6 2l5 8Z"/>'),
+  'tri_desc_off.gif': svg(12, 12, '<path fill="#888" d="M1 2l5 8 5-8Z"/>')
 }
 
-const arrow = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="30" height="32"><path d="M1 1 27 16 1 31 6 16Z" fill="#1cb9b3"/></svg>`) + '#/fleche.gif'
+function source(file: string) {
+  const data = images[file.toLowerCase()]
+  if (!data) {
+    throw new Error(`Missing V4 artwork: ${file}`)
+  }
+  return `${data}#/${file}`
+}
+
+function picture(label: string, file: string, alt = label) {
+  return `<img alt="${alt}" src="${source(file)}" border="0">`
+}
 
 function mailDetail(date: string, subject: string, body: string) {
   return `<form name="f_message"></form>
@@ -44,16 +56,16 @@ function mailDetail(date: string, subject: string, body: string) {
 }
 
 const pages: Record<string, string> = {
-  accueil: `<table width="900px" border="0" cellspacing="0" cellpadding="0" role="presentation">
-    ${sections.map(([, , copy]) => `<tr height="56px"><td width="38"><img alt="" src="${arrow}"></td><td><font face="Arial" size="2">${copy}</font></td></tr>`).join('')}
+  accueil: `<table width="600" border="0" cellspacing="2" cellpadding="0" role="presentation">
+    ${sections.map(([, , copy]) => `<tr height="56px"><td valign="middle"><img alt="" src="${source('fleche.gif')}" width="35" height="37"></td><td valign="middle">${copy}</td></tr>`).join('')}
     </table>
     <form name="formmail">
-      <table role="presentation"><tr><td>Votre adresse académique reçoit déjà les alertes de courrier I-Prof. Vous pouvez aussi les recevoir sur votre adresse personnelle.</td></tr>
+      <table cellspacing="0" cellpadding="0" role="presentation"><tr><td width="80%">Vous disposez d’une adresse de messagerie académique qui est systématiquement notifiée en cas de réception d’un message sur votre I-Prof, toutefois vous pouvez ajouter une adresse de messagerie personnelle qui sera alors également notifiée :</td></tr>
       <tr><td nowrap>
         <input id="email" name="melracine" type="text" value="camille.martin">
         <b>@</b>
         <input name="meldomaine" type="text" value="example.org">
-        <a href="#valider"><img name="imgval" src="${vintage('Valider', 81)}#/b_valider_of.gif"></a>
+        <a href="#valider"><img name="imgval" alt="Valider" src="${source('b_valider_of.gif')}"></a>
       </td></tr></table><output></output>
     </form>`,
   message: mailDetail('12/06/2026', 'Affectation pour la rentrée', 'Votre affectation est consultable dans votre dossier.'),
@@ -61,8 +73,8 @@ const pages: Record<string, string> = {
   ecrire: `<form name="f_message">
     <table width="650" role="presentation"><tr>
       <td class="sousMenuCourrier">Choix du thème <select name="codeThemeEnCours"><option>Carrière</option></select></td>
-      <td align="right" nowrap><a href="#valider">${picture('Envoyer', 'e_envoyer.gif', 106, 'Envoyer le message')}</a>&nbsp;
-        <a href="#courrier">${picture('Annuler', 'e_annuler.gif', 106, 'Retour à la liste des messages')}</a></td>
+      <td align="right" nowrap><a href="#valider">${picture('Envoyer', 'e_envoyer.gif', 'Envoyer le message')}</a>&nbsp;
+        <a href="#courrier">${picture('Annuler', 'e_annuler.gif', 'Retour à la liste des messages')}</a></td>
     </tr></table>
     <table width="650" role="presentation">
       <tr><td align="right" class="texteBold">Objet</td><td align="left"><input name="sujet" type="text" size="76"></td></tr>
@@ -73,7 +85,7 @@ const pages: Record<string, string> = {
       <tr><td></td><td><input type="file" name="pieceJointe"> <input type="button" name="ajoutPj" value="Ajouter"></td></tr>
     </table><output></output></form>`,
   archives: `<form name="f_message"></form>
-    <table width="100%" role="presentation"><tr><td>${picture('Archives', 'archive.gif', 50)}</td>
+    <table width="100%" role="presentation"><tr><td>${picture('Archives', 'archive.gif')}</td>
       <td><font size="3">Archives de votre messagerie</font></td>
       <td width="100%" align="right"><a href="#courrier">${picture('Retour à la liste des messages', 'g_retour_l.gif')}</a></td></tr></table>
     <form name="f_message_critere">
@@ -89,19 +101,19 @@ const pages: Record<string, string> = {
           <select name="idOperationDate"><option>est le</option><option>est avant le</option></select>
           <input type="text" name="valDate"></td></tr>
       </table>
-      <a href="#valider">${picture('Rechercher', 'loupe2.gif', 15, '')} Lancer la recherche</a><output></output>
+      <a href="#valider">${picture('Rechercher', 'loupe2.gif', '')} Lancer la recherche</a><output></output>
     </form>
     <form name="f_message_tri"><table class="stripe" width="100%">
       <tr>${['Sujet', 'Date', 'Thème', 'Émetteur', 'Destinataire'].map((title, index) =>
         `<th scope="col">${title}
-          ${index ? `<a href="#archives">${picture('ASC', 'tri_ASC_off.gif', 12)}</a>` : picture('ASC', 'tri_ASC_on.gif', 12)}
-          <a href="#archives">${picture('DESC', 'tri_DESC_off.gif', 12)}</a></th>`).join('')}</tr>
+          ${index ? `<a href="#archives">${picture('ASC', 'tri_ASC_off.gif')}</a>` : picture('ASC', 'tri_ASC_on.gif')}
+          <a href="#archives">${picture('DESC', 'tri_DESC_off.gif')}</a></th>`).join('')}</tr>
       <tr><td><a href="#message">Affectation pour la rentrée</a></td><td>12/06/2026</td><td>Carrière</td>
-        <td>Secrétariat</td><td><a href="#message">${picture('Afficher les détails du message', 'loupe2.gif', 15)}</a></td></tr>
+        <td>Secrétariat</td><td><a href="#message">${picture('Afficher les détails du message', 'loupe2.gif')}</a></td></tr>
     </table></form>`,
-  services: `<p>Services de gestion de votre carrière</p><table width="700px" role="presentation">
-    <tr><td><img alt="" src="${arrow}"></td><td><a href="#siam">SIAM</a> – Demandes de mutation</td></tr>
-    <tr><td><img alt="" src="${arrow}"></td><td><form><label for="promotion">Campagne de promotion</label>
+  services: `<p class="service">Services de gestion de votre carrière</p><table width="100%" cellspacing="5" cellpadding="0" role="presentation" class="corpsService">
+    <tr><td width="30"><img alt="" width="23" height="25" src="${source('fleche.jpg')}"></td><td><a href="#siam">SIAM</a> – Demandes de mutation</td></tr>
+    <tr><td width="30"><img alt="" width="23" height="25" src="${source('fleche.jpg')}"></td><td><form><label for="promotion">Campagne de promotion</label>
       <select name="promotion" id="promotion"><option>Hors classe</option><option>Classe exceptionnelle</option></select>
       <input type="submit" value="OK"> <output></output></form></td></tr></table>`,
   guides: '<p>Choisissez une rubrique pour retrouver les informations sur votre carrière.</p><a href="#aide">Aide à la navigation</a>',
@@ -112,31 +124,33 @@ const pages: Record<string, string> = {
 
 function inbox(page: string) {
   const folder = page === 'envoyes' ? 'émis' : 'reçu'
-  return `<table border="0" role="presentation" width="650px"><tr><td>
-    <table bgcolor="#6666FF" width="625px" height="36px" role="presentation"><tr>
+  return `<table border="0" cellspacing="0" cellpadding="0" role="presentation" width="650px"><tr>
+    <td valign="top"><img alt="" src="${source('o_bord_gauche.jpg')}"></td>
+    <td valign="top" width="100%">
+    <table bgcolor="#6666FF" width="625px" height="36px" cellspacing="0" cellpadding="0" role="presentation"><tr>
       <td class="sousMenuCourrier" nowrap><b>Choix du thème</b>
         <select id="folder" name="codeThemeEnCours"><option>Tous les thèmes</option><option>Carrière</option><option>Formation</option></select>
       </td><td align="right" nowrap>
-        <a href="#courrier">${picture('Reçus', 'bc_recus.gif', 92, 'Dossier messages reçus')}</a>
-        <a href="#ecrire">${picture('Écrire', 'bc_ecrire.gif', 92, 'Écrire un message')}</a>
-        <a href="#envoyes">${picture('Envoyés', 'bc_envoyes.gif', 92, 'Dossier messages envoyés')}</a>
-        <a href="#archives">${picture('Archives', 'archive.gif', 92, 'Messages archivés')}</a>
+        <a href="#courrier">${picture('Reçus', 'bc_recus.gif', 'Dossier messages reçus')}</a>
+        <a href="#ecrire">${picture('Écrire', 'bc_ecrire.gif', 'Écrire un message')}</a>
+        <a href="#envoyes">${picture('Envoyés', 'bc_envoyes.gif', 'Dossier messages envoyés')}</a>
+        <a href="#archives">${picture('Archives', 'archive.gif', 'Messages archivés')}</a>
       </td>
     </tr></table>
-    </td></tr>
+    </td><td valign="top"><img alt="" src="${source('o_bord_droit.jpg')}"></td></tr>
     ${page === 'courrier'
-      ? `<tr><td class="infoMessages">
-      <table class="infoMessages" role="presentation">
-        <tr><td colspan="3">Informations boîte aux lettres</td></tr>
+      ? `<tr><td colspan="3" class="infoMessages">
+      <table class="infoMessages" width="100%" cellspacing="0" cellpadding="2" role="presentation">
+        <tr><td colspan="3"><b>Informations boîte aux lettres :</b></td></tr>
         <tr><td width="5%"></td><td width="25%"><b>Carrière</b></td><td>1 message non lu</td></tr>
       </table>
     </td></tr>`
       : ''}
-    <tr><td class="infoMessages"><b>Courrier carrière ${folder} :</b></td></tr>
-    <tr><td><table width="100%" role="presentation">
+    <tr><td colspan="3" height="22" class="infoMessages"><b>Courrier carrière ${folder} :</b></td></tr>
+    <tr><td colspan="3"><table width="100%" cellspacing="0" cellpadding="2" role="presentation">
       ${page === 'courrier'
         ? `<tr data-theme="Carrière"><td></td><td><a href="#message"><span class="texteBoldSouligne">Affectation pour la rentrée</span></a></td><td align="right" class="texteBold">12/06/2026</td></tr>
-           <tr data-theme="Formation"><td></td><td><a href="#formation"><span class="texteSouligne">Réunion de préparation</span></a></td><td align="right">04/06/2026</td></tr>`
+           <tr data-theme="Formation" bgcolor="#F0F0FF"><td></td><td><a href="#formation"><span class="texteSouligne">Réunion de préparation</span></a></td><td align="right" class="texte">04/06/2026</td></tr>`
         : '<tr><td>Aucun message dans ce dossier.</td></tr>'}
     </table></td></tr></table>`
 }
@@ -163,7 +177,7 @@ function curriculum(tab: string) {
   const remove = `<table role="presentation"><tr><td class="cellule"><a href="#retirer">${picture('Supprimer la référence', 'pb_supprimer_of.gif')}</a></td></tr></table>`
   const add = (href: string) => `<table width="641" role="presentation"><tr><td>Compléter le CV</td><td><a href="#${href}">${picture('Ajouter', 'b_ajouter_of.gif')}</a></td></tr></table>`
   const content: Record<string, string> = {
-    diplomes: `<table width="900" role="presentation"><tr bgcolor="#0000AA">
+    diplomes: `<table class="v4-diplomes" width="900" cellspacing="0" cellpadding="5" role="presentation"><tr bgcolor="#0000AA">
       ${['', 'Type', 'Spécialité', 'Diplôme', 'Libellé', 'Année', 'Organisme', ''].map(name => `<td class="cellule">${name}</td>`).join('')}<td></td></tr>
       <tr><td></td><td>${picture('Type de formation', 'formationI.gif')}Université</td>
         <td>Mathématiques</td><td>Master métiers de l’enseignement</td><td>Master MEEF</td>
@@ -197,7 +211,7 @@ function curriculum(tab: string) {
         <tr><td class="cellule">&nbsp;</td></tr>
       </table></td></tr>
       </table></td></tr>
-      <tr><td colspan="2"><a href="#imprimer">${picture('Editer au format pdf', 'b_imprimerTel.gif', 175)}</a></td></tr>
+      <tr><td colspan="2"><a href="#imprimer">${picture('Editer au format pdf', 'b_imprimerTel.gif')}</a></td></tr>
     </table>`
   }
   return tabs(cvTabs, tab) + (content[tab] ?? '<p>Choisissez un onglet pour consulter ou compléter votre CV.</p>') + '<output></output>'
@@ -252,11 +266,11 @@ const perspectiveTabs = [
 ] as const
 
 function tabs(items: readonly (readonly [string, string, string])[], tab: string) {
-  return `<table bgcolor="#6666FF" role="presentation"><tr>${items.map(([id, title, name]) => {
+  return `<table bgcolor="#6666FF" width="100%" cellspacing="0" cellpadding="0" role="presentation"><tr>${items.map(([id, title, name]) => {
     const active = tab === id
-    const img = `<img name="o_${id}" alt="${title}" src="${vintage(title, 130, active)}#/o_${name}_${active ? 'a' : 'i'}.gif">`
+    const img = `<img name="o_${id}" alt="${title}" width="100" height="34" src="${source(`o_${name}_${active ? 'a' : 'i'}.gif`)}">`
     return `<td>${active ? img : `<a href="#${id}">${img}</a>`}</td>`
-  }).join('')}</tr></table>`
+  }).join('')}<td width="100%"></td></tr></table>`
 }
 
 function perspectives(tab: string) {
@@ -282,17 +296,31 @@ function perspectives(tab: string) {
 }
 
 function dossier(tab: string) {
+  function summary(title: string, value: string) {
+    return `<table width="100%" border="1" cellpadding="3">
+      <tr><th bgcolor="#CCCCFF" height="20" scope="col">${title}</th></tr>
+      <tr><td valign="top">${value}<br><br></td></tr>
+    </table>`
+  }
   const summaries: Record<string, string[][]> = {
-    dossier: [['Corps', 'Professeurs certifiés'], ['Discipline', 'Mathématiques'], ['Académie', 'Normandie']],
     carriere: [['Grade', 'Classe normale'], ['Échelon', '6']],
     affectation: [['Établissement', 'Collège des Alizés'], ['Commune', 'Rouen']]
   } as const
   const details: Record<string, string> = {
+    dossier: `<table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr>
+      <td width="50%" valign="top">
+        ${summary('Corps et grade', 'Professeurs certifiés de classe normale<br>6<sup>e</sup> échelon')}
+        ${summary('Discipline', 'Mathématiques')}
+      </td><td width="50%" valign="top">
+        ${summary('Affectation', 'Collège des Alizés<br>Rouen')}
+        ${summary('Académie', 'Normandie')}
+      </td>
+    </tr></table>`,
     droits: `<table bgcolor="#330099" width="100%" role="presentation"><tr><td><b><font color="#FFFFFF">Mise à jour de votre situation</font></b></td></tr></table>
       <table bgcolor="#FFFFFF" width="100%" role="presentation"><tr><td width="10%"></td><td>Vous pouvez signaler un changement à votre gestionnaire.</td></tr>
       <tr bgcolor="#AFAFFF"><td></td><td>Votre situation est à jour.</td></tr>
-      <tr><td></td><td><a href="#aide">${picture('Modifier ma situation', 'modifier.jpg', 164, '')}</a></td></tr></table>`,
-    anciennete: `<table width="100%" cellspacing="0"><tr><td bgcolor="#330099" colspan="3"><b>Anciennetés</b></td><td align="right" bgcolor="#330099">au 01/09/2026</td></tr>
+      <tr><td></td><td><a href="#aide">${picture('Modifier ma situation', 'modifier.jpg', '')}</a></td></tr></table>`,
+    anciennete: `<table width="100%" cellspacing="0" cellpadding="5"><tr><td bgcolor="#330099" colspan="3"><b>Anciennetés</b></td><td align="right" bgcolor="#330099">au 01/09/2026</td></tr>
       <tr><td width="2%"></td><td colspan="2">Ancienneté dans le corps</td><td align="right">7 ans</td></tr>
       <tr><td width="2%"></td><td width="3%"></td><td>Ancienneté dans le grade</td><td align="right">7 ans</td></tr></table>`,
     rapports: '<text><center><b>Aucun rapport à consulter.</b></center></text>'
@@ -303,13 +331,14 @@ function dossier(tab: string) {
 
 export function fixture(page: string) {
   let active = page
-  let code = ''
+  let code = page === 'accueil' ? 'Presentation' : ''
   let main = Object.hasOwn(pages, page) ? pages[page] : undefined
   if (dossierTabs.some(([id]) => id === page)) {
     active = 'dossier'
     main = dossier(page)
   } else if (page === 'perspectives' || perspectiveTabs.some(([id]) => id === page)) {
     active = 'perspectives'
+    code = perspectiveTabs.find(([id]) => id === page)?.[2] ?? 'Perspectives'
     main = perspectives(page)
   } else if (page === 'cv' || cvTabs.some(([id]) => id === page)) {
     active = 'cv'
@@ -325,34 +354,38 @@ export function fixture(page: string) {
     code = page === 'ecrire' ? 'CourrierE_EmissionMessage' : 'CourrierE_Archive'
   } else if (page === 'courrier' || page === 'envoyes') {
     active = 'courrier'
+    code = 'CourrierE'
     main = inbox(page)
+  } else if (page === 'services') {
+    code = 'Services'
   } else if (page === 'siam') {
     active = 'services'
   }
   main ??= pages.accueil
   return `<table width="100%" role="presentation" cellspacing="0" cellpadding="0">
-    <tr><td height="1%"><table class="bandeau" width="100%" bgcolor="#6666ff" role="presentation">
+    <tr><td height="1%"><table class="bandeau" width="100%" cellspacing="0" cellpadding="0" bgcolor="#6666ff" role="presentation">
       <tr>
-        <td><table class="bandeau" role="presentation"><tr><td>
-          <form name="bandeauTop" action="#accueil"><input type="image" name="presentation" alt="bandeau/c_top_a.jpg" src="${vintage('I-Prof - Votre assistant Carrière', 225)}"></form>
+        <td><table class="bandeau" cellspacing="0" cellpadding="0" role="presentation"><tr><td>
+          <form name="bandeauTop" action="#accueil"><input type="image" name="presentation" alt="bandeau/c_top_a.jpg" width="357" height="72" src="${source('c_top_a.jpg')}"></form>
         </td></tr></table></td>
-        <td class="bandeau" width="100%" align="right" nowrap><font color="#FFFFFF">CAMILLE MARTIN<br>Professeure certifiée<br>Mathématiques</font></td>
-        <td><table width="82px" height="72px" role="presentation">
-          <tr><td><a href="#quitter">${picture('Quitter', 'b_quitter_of.jpg', 75, 'Quitter l’application I-Prof')}</a></td></tr>
-          <tr><td><a href="#aide">${picture('Aide', 'b_aide_of.jpg', 75, 'En savoir plus')}</a></td></tr>
+        <td class="bandeau" background="${source('c_top_b.jpg')}" width="100%" align="right" nowrap><font color="#FFFFFF">CAMILLE MARTIN<br>Professeure certifiée<br>Mathématiques</font></td>
+        <td><img width="35" height="72" alt="" src="${source('c_top_c.jpg')}"></td>
+        <td><table width="82px" height="72px" cellspacing="0" cellpadding="0" role="presentation">
+          <tr><td><a href="#quitter">${picture('Quitter', 'b_quitter_of.jpg', 'Quitter l’application I-Prof')}</a></td></tr>
+          <tr><td><a href="#aide">${picture('Aide', 'b_aide_of.jpg', 'En savoir plus')}</a></td></tr>
         </table></td>
       </tr>
     </table></td></tr>
     <tr><td height="99%"><table width="100%" role="presentation" cellspacing="0" cellpadding="0"><tr><td width="160px" valign="top" nowrap>
-      <table class="bandeau" bgcolor="#6666ff" cellspacing="0" width="160px" role="presentation">
+      <table class="bandeau" bgcolor="#6666ff" cellspacing="0" cellpadding="0" width="160px" role="presentation">
         ${sections.map(([key, label]) => {
           const file = 's_' + (key === 'courrier' ? 'CourrierE' : key)
-          const image = key === active ? picture(label, file + '_on.jpg', 145, 'dossier') : `<a class="asection" href="#${key}">${picture(label, file + '_of.jpg')}</a>`
+          const image = key === active ? picture(label, file + '_on.jpg', 'dossier') : `<a class="asection" href="#${key}">${picture(label, file + '_of.jpg')}</a>`
           return `<tr height="56px"><td align="center">${image}</td></tr>`
         }).join('')}
-      </table>
+      </table><img src="${source('logoIprofV4.jpg')}" alt="" width="160" height="30">
     </td><td valign="top" width="100%">${main}</td></tr></table></td></tr>
   </table>
-  ${code ? `<table role="presentation" bgcolor="#eeeeff"><tr><td>Code page : ${code}</td></tr></table>` : ''}
+  ${code ? `<table role="presentation" bgcolor="#eeeeff"><tr><td><font size="1" color="black">Code page : ${code}. Version IPROF 41.100.0.1</font></td></tr></table>` : ''}
   <center><p>Accessibilité du site : Non conforme</p></center>`
 }
