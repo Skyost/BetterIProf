@@ -54,7 +54,7 @@ document.addEventListener('click', (event) => {
 document.addEventListener('change', (event) => {
   if (event.target instanceof HTMLSelectElement && event.target.id === 'folder') {
     for (const row of document.querySelectorAll<HTMLTableRowElement>('tr[data-theme]')) {
-      row.hidden = event.target.selectedIndex !== 0 && row.dataset.theme !== event.target.value
+      row.hidden = event.target.value !== 'Tous' && row.dataset.theme !== event.target.value
     }
   }
 })

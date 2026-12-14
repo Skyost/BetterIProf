@@ -1,0 +1,865 @@
+/* FEUILLE DE STYLE - UFO ENSEIGNANT */
+.commentaire {
+	background-color: #FCFAE1;
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	color: #002F2F;
+	font-size: 11px; 
+}
+.message {
+	background-color: #FCFAE1;
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	font-style: bold;
+	color: #002F2F;
+	font-size: 12px;
+	border: solid 1px #CCCCCC;
+}
+.erreur {
+	color: red;
+}
+.ok {
+	color: green;
+}
+.infoAccuse {
+	font-family: helvetica, sans-serif, Times, Verdana;
+	color: #0000FF;
+	font-weight: bold;
+	font-size: 12px;
+}
+.infoAccuse2 {
+	font-family: helvetica, sans-serif, Times, Verdana;
+	color: #000000;
+	font-weight: normal;
+	font-size: 12px;
+}
+.info {
+	font-family: helvetica, sans-serif, Times, Verdana;
+	color: #000000;
+	font-weight: normal;
+	font-size: 10px;
+}
+.info2 {
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	color: #002F2F;
+	font-weight: normal;
+	font-size: 12px;
+}
+.lienInfo {
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	color: #6666FF;
+	font-weight: bold;
+	font-size: 12px;
+}
+
+/* PAGE AFFECTATIONS DETACHEMENTS */
+
+.toto {
+	color: white;
+	background-color: #330099;
+	font-weight: bold;
+}
+.toto2 {
+	color: white;
+	background-color: #330099;
+	font-weight: bold;
+}
+
+.affectation, .affectation1, .affectation2, .affectationTop, .affectation-Anticipe {
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	font-size: 12px; 
+	color: #002F2F;	
+}
+.affectationTop {
+	background-color: #CCCCFF;
+	border-top:1px dotted #333;
+}
+.affectation {
+	background-color: #CCCCFF;
+}
+.affectation1 {
+	background-color: #F0F0FF;
+}
+.affectation2 {
+	background-color: #CCCCFF;
+}
+.affectation-Anticipe {
+	background-color: #FCFAE1;
+}
+
+.affectation a, .affectation1 a, .affectation2 a, .affectation-Anticipe a {
+	text-decoration: none;
+	font-size: 11px; 
+	font-weight: bold;
+	color: #333;
+}
+
+.serviceHebdoTitre {
+	background-color: #FCFAE1;
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	font-size: 12px; 
+	color: #002F2F;	
+	font-weight: bold;	
+}
+.serviceHebdo {
+	background-color: #FCFAE1;
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	font-size: 12px; 
+	color: #002F2F;	
+	border: solid 2px #FFF;
+}
+
+.affectation-ProTable {
+	background-color: #FFF;
+	border: solid 1px #CCCCCC;
+}
+.affectation-Pro {
+	background-color: #FFF;	
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	color: #002F2F;
+	font-size: 11px;
+}
+.occupationTable {
+	background-color: #FFF;
+	border: solid 1px #CCCCCC;
+}
+.occupation {
+	background-color: #FFF;
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	color: #002F2F;
+	font-size: 11px;
+}
+.complServiceTable {
+	background-color: #FFF;
+	border: solid 1px #CCCCCC;
+}
+.complService {
+	background-color: #FFF;
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	color: #002F2F;
+	font-size: 11px;
+}
+
+.titreAff {
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	color: #333;
+	font-size: 14px; 
+	font-weight: bold;
+}
+.sstitreAff1 {
+	color: #330099;
+	
+}
+.sstitreAff2 {
+	color: #333;
+	font-weight: bold;
+	font-size: 11.5px; 	
+}
+
+.titre {
+  background-color: #DDDDFF;
+  font-family: Arial, Helvetica, sans-serif;
+  color: #0000FF;
+  font-weight: bold;
+  font-size: 12px;
+  text-align: center;
+  border-bottom: solid 1px #0000FF;
+}
+
+.titreRouge {
+  background-color: #DDDDFF;
+  font-family: Arial, Helvetica, sans-serif;
+  color: red;
+  font-weight: bold;
+  font-size: 16px;
+  text-align: center;
+  border-bottom: solid 1px #0000FF;
+}
+
+.delim {
+  background-color: white;
+  font-size: 1px;
+  border-bottom: solid 4px red;
+}
+
+.titreSB {
+  background-color: #DDDDFF;
+  font-family: Arial, Helvetica, sans-serif;
+  color: #0000FF;
+  font-weight: bold;
+  font-size: 12px;
+  text-align: center;
+}
+
+.titre2 {
+  background-color: #EEEEFF;
+  font-family: Arial, Helvetica, sans-serif;
+  color: #0000FF;
+  font-weight: bold;
+  font-size: 12px;
+  text-align: center;
+  border-bottom: solid 1px #0000FF;
+}
+
+.element {
+  font-family: Arial, Helvetica, sans-serif;
+  color: #000000;
+  font-size: 12px;
+  border-bottom: solid 1px #0000FF;
+}
+
+.elementSB {
+  font-family: Arial, Helvetica, sans-serif;
+  color: #000000;
+  font-size: 12px;
+}
+
+.intitule {
+  font-weight: bold;
+  font-family: Arial, Helvetica, sans-serif;
+  color: #000000;
+  font-size: 12px;
+  border-bottom: solid 1px #0000FF;
+}
+
+.intituleSB {
+  font-weight: bold;
+  font-family: Arial, Helvetica, sans-serif;
+  color: #000000;
+  font-size: 12px;
+}
+
+.bandeau { font-family: Arial, Helvetica, sans-serif; color:#FFFFFF; font-size: 12px; background-color: #6666FF }
+.bandeau2 { font-family: Arial, Helvetica, sans-serif; color:#FFFFFF; font-size: 10px; background-color: #6666FF }
+.asection { font-family: Arial, Helvetica, sans-serif; color:#FFFFFF; font-size: 12px; background-color: #6666FF }
+
+.petit {
+  color: #FFFFFF;
+  font-weight: bold;
+  font-size: 11px;
+  text-align: center;
+}
+
+.titreCellule {
+  font-family: Arial, Helvetica, sans-serif;
+  color: #0000FF;
+  font-weight: bold;
+  font-size: 12px;
+}
+
+/* MENU GESTIONNAIRE */
+.menuActif {
+  background-color: #003399;
+  font-size: 12px;
+  color: #FFFFFF;
+  text-align: center;
+  font-weight: bold;
+  border-bottom: solid 1px #FFFFFF;
+}
+
+.menuInactif {
+  background-color: #6666FF;
+  font-size: 12px;
+  font-weight: bold;
+  text-align: center;}
+
+.menuInactif a { color: #FFFFFF; }
+
+/* ONGLETS */
+.ongletActif {
+  background-color: #003399;
+  color: #FFFFFF;
+  text-align: center;
+  width: 150px;
+}
+
+.ongletInactif {
+  background-color: #D9D9FF;
+  text-align: center;
+  width: 150px;
+}
+
+.ongletInactif a { color: #003399; }
+
+.ongletActifPrecision {
+  background-color: #003399;
+  color: #FFFFFF;
+  text-align: left;
+}
+
+.ongletActifdroite {
+  background-color: #003399;
+  color: #FFFFFF;
+  text-align: right;
+}
+
+/* LISTE D'ENREGISTREMENTS / CV */
+.pair { background-color: #F0F2FF;  }
+
+.impair {}
+
+.pagination{
+  background-color : #CCCCCC;
+  text-align: left;
+}
+
+.piedpage {
+  background-color: #000099;
+  text-align: center;
+  color: #FFFFFF;
+  vertical-align: middle;
+}
+
+.cellule { font-family: Verdana, Arial, Helvetica, sans-serif; font-size: 10pt }
+
+.titrecellule { font-family: Verdana, Arial, Helvetica, sans-serif; font-size: 11pt; color:#0000AA; background-color:#CFCFFF }
+
+/* Courrier */
+.infoMessages {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 10pt;
+  color: #000099;
+  background-color: #CCCCFF
+}
+
+.infoMessagesBlc {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 10pt;
+  color: #000099;
+}
+
+.sousMenuCourrier {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 10pt;
+  color: #FFFFFF;
+  background-color: #6666FF;
+}
+
+.texte { font-family: Arial, Helvetica, sans-serif; font-size: 12px }
+.texteSimple { font-family: Arial, Helvetica, sans-serif; font-size: 12px; font-weight: normal }
+.texteSouligne { font-family: Arial, Helvetica, sans-serif; font-size: 12px; text-decoration: underline; font-weight: normal }
+.texteBold { font-family: Arial, Helvetica, sans-serif; font-size: 12px; font-weight: bold }
+.texteBoldSouligne { font-family: Arial, Helvetica, sans-serif; font-size: 12px; font-weight: bold; text-decoration: underline }
+
+/* Elï¿œments de formulaire */
+.selection td {
+  font-family : Verdana;
+  font-size : 11px;
+}
+
+/* Menu services */
+.service {
+  font-family : Verdana, Arial;
+  font-size : 12px;
+}
+
+.titreService {
+  font-family: Arial, Helvetica, sans-serif;
+  background-color : #CCCCFF;
+  font-weight: bold;
+  font-size : 10pt;
+  text-align: center;
+}
+
+.corpsService {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size : 10pt;
+}
+
+.selectpetit {
+  font-family : Tahoma, sans-serif;
+  font-size : 8pt;
+}
+
+/* --------------------------------- */
+.titreMaj {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: bold;
+  /* text-transform: uppercase; */
+  text-align: center;
+  color: #000099;
+  letter-spacing: 3px;
+  padding: 5px;
+}
+.titreMin {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: bold;  
+  text-align: center;
+  color: #000099;
+  letter-spacing: 3px;
+  padding: 5px;
+}
+
+.ongletactifHESiapEpp{
+  font-size: 10pt;
+  border: 1 solid #000099;
+  background-color: #7374FF;
+  color: #FFFFFF;
+  font-weight: bold;
+  text-align: center;
+  padding: 2px;
+  width: 105px;
+}
+
+.ongletinactifHESiapEpp{
+  font-size: 10pt;
+  background-color: #FFFFFF;
+  border: solid #000099 1;
+  text-align: center;
+  padding: 2px;
+  width: 105px;
+}
+
+.ongletinactifHESiapEpp a {
+  background-color: #FFFFFF;
+  border: 0 solid #000099;
+  font-weight: bold;
+  color: #000099;
+  text-decoration: none;
+  padding: 2px;
+}
+
+
+.ongletactifHEMvtSpe{
+  border: solid #000099 1;
+  background-color: #000099;
+  color: #FFFFFF;
+  font-size: 10pt;
+  font-weight: bold;
+  padding: 2px;
+  width: 185px;
+}
+
+.ongletactifHEMvtSpeImage{
+  border: solid #000099 1;
+  background-color: #000099;
+  color: #FFFFFF;
+  font-size: 10pt;
+  font-weight: bold;
+  padding: 2px;
+}
+
+.ongletactifHEMvtSpeBarre{
+  border: solid #000099 0;
+  background-color: #000099;
+  color: #FFFFFF;
+  font-size: 1pt;
+  font-weight: bold;
+  padding: 0px;
+}
+
+.ongletinactifHEMvtSpe{
+  border: solid #000099 1;
+  background-color: #CCCCFF;
+  color: #000099;
+  font-size: 10pt;
+  text-align: center;
+  padding: 2px;
+  width: 185px;
+}
+
+.ongletinactifHEMvtSpe a {
+  border: solid #000099 0;
+  background-color: #CCCCFF;
+  color: #000099;
+  font-size: 10pt;
+  text-align: center;
+  padding: 2px;
+}
+
+.ongletactifHEMvtSpeA{
+  border: solid #000099 1;
+  background-color: #000099;
+  color: #FFFFFF;
+  font-size: 10pt;
+  font-weight: bold;
+  padding: 2px;
+  width: 185px;
+}
+
+.ongletactifHEMvtSpeAImage{
+  border: solid #000099 1;
+  background-color: #000099;
+  color: #FFFFFF;
+  font-size: 10pt;
+  font-weight: bold;
+  padding: 2px;
+}
+
+.ongletactifHEMvtSpeABarre{
+  border: solid #000099 0;
+  background-color: #000099;
+  color: #FFFFFF;
+  font-size: 1pt;
+  font-weight: bold;
+  padding: 0px;
+}
+
+.ongletinactifHEMvtSpeA{
+  border: solid #000099 1;
+  background-color: #CCCCFF;
+  color: #000099;
+  font-size: 10pt;
+  text-align: center;
+  padding: 2px;
+  width: 185px;
+}
+
+.ongletinactifHEMvtSpeA a {
+  border: solid #000099 0;
+  background-color: #CCCCFF;
+  color: #000099;
+  font-size: 10pt;
+  text-align: center;
+  padding: 2px;
+}
+
+.bouton { width: 80px;font-size: 8pt; }
+
+.boutonSimple { font-size: 8pt; }
+
+.piedbouton {
+  padding: 5px;
+  background-color: #000099;
+  text-align: center;
+}
+
+.pairRequete { background-color: #E8E8FF; }
+
+.impairRequete { background-color: #FFFFFF; }
+
+/* Styles pour centrer dans la barre de navigation tout en restant Ã  la mÃªme position quelque soit le niveau de zoom*/
+/* la partie "AccÃ©der Ã  mon dossier" sur les dossier de promotion */
+.div-bouton-dossier-niv-1 {  
+  display: table;
+  height: 100%;
+  width: 100%;
+}
+
+.div-bouton-dossier-niv-2 {  
+  display: table-cell;
+  vertical-align: middle;
+  text-align: center;
+}
+/* fin du style de centrage */
+
+.entete {
+  background-color: #000099;
+  color:#FFFFFF;
+  text-align: center;
+  vertical-align: middle;
+  padding: 0;
+}
+
+.enteteLight {
+  background-color: #3333AA;
+  color:#FFFFFF;
+  text-align: center;
+}
+
+.encadre {
+  border-style:solid; 
+  border-color:#6666FF;
+  border-width:1px
+}
+
+.libellecadre {
+  background-color:#6666FF; 
+  font-weight:bold;
+  color:white;
+  text-align:center;
+  vertical-align: middle
+}
+
+.attente
+{
+	color: white;
+	background: black;
+	font-weight: bold;
+	border:1px solid #000;
+	text-align: center;
+	padding: 4px;
+}
+
+/* SECTION SIAP EPP LISTE D'APTITUDE */
+/* --------------------------------- */
+.la_fontDefaut
+{
+	color: black;
+	font-weight: normal;
+  font-family: Times, helvetica, sans-serif, Verdana;
+  font-size: 12px;
+  vertical-align: top;
+}
+
+.la_fontGras
+{
+	color: black;
+	font-weight: bold;
+  font-family: Times, helvetica, sans-serif, Verdana;
+  font-size: 12px;
+  vertical-align: top;
+}
+
+.la_footerFont
+{
+	color: black;
+	font-weight: normal;
+  font-family: Times, helvetica, sans-serif, Verdana;
+  font-size: 10px;
+  vertical-align: top;
+}
+
+.la_titre
+{
+	color: black;
+	font-weight: bold;
+  font-family: Times, helvetica, sans-serif, Verdana;
+  font-size: 14px;
+  vertical-align: middle;
+}
+
+/* pour le tablestripe */
+.odd {
+	background-color: #f0f3ff;
+	color: #009}
+
+.even {
+	background-color: white;
+	color: #009}
+
+	
+/* pour ouverture sous information sur passage de sourie */
+/* span large */
+a.spanGene {
+position: relative;
+text-decoration: none;
+color: black;
+border-bottom: 1px green dotted;
+}
+a.spanGene span {
+display: none;
+}
+a.spanGene:hover {
+background: none; /* correction d'un bug IE */
+z-index: 500;
+}
+a.spanGene:hover span {
+display: inline;
+position: absolute;
+top: 1.5em;
+left: -1.5em;
+background: #EEFFEE;
+text-align: left;
+color: black;
+padding: 2px;
+border:1px solid #000;
+width:400px; 
+}
+
+/* pour ouverture sous information sur passage de sourie */
+/* span large */
+a.spanErreur {
+position: relative;
+text-decoration: none;
+color: black;
+}
+a.spanErreur span {
+display: none;
+}
+a.spanErreur:hover {
+background: none; /* correction d'un bug IE */
+z-index: 500;
+}
+a.spanErreur:hover span {
+display: inline;
+position: absolute;
+top: 1.5em;
+left: -1.5em;
+background: #EEFFEE;
+text-align: left;
+color: black;
+padding: 2px;
+border:1px solid #000;
+width:250px; 
+}
+	
+/* special zone affichage sur passage souris */
+a.formatSpan {
+position: relative;
+text-decoration: none;
+color: black;
+border-bottom: 1px gray dotted;
+}
+a.formatSpan span {
+	display: none;
+}
+a.formatSpan:hover {
+	background: none; /* correction d'un bug IE */
+	z-index: 500;
+}
+a.formatSpan:hover span {
+	display: inline;
+	position: absolute;
+	top: 1.5em;
+	left: -1.0em;
+	background: #EEEEFF;
+	text-align: left;
+	color: black;
+	padding: 2px;
+	border:1px solid #000;
+	width:300px; 
+  font-size: 10px;
+}
+	
+/* special zone affichage large sur passage souris */
+a.formatSpanL {
+position: relative;
+text-decoration: none;
+color: black;
+border-bottom: 1px gray dotted;
+}
+a.formatSpanL span {
+	display: none;
+}
+a.formatSpanL:hover {
+	background: none; /* correction d'un bug IE */
+	z-index: 400;
+}
+a.formatSpanL:hover span {
+	display: inline;
+	position: absolute;
+	top: 2.0em;
+	left: -2.0em;
+	background: #EEEEFF;
+	text-align: left;
+	color: black;
+	padding: 2px;
+	border:1px solid #000;
+	width:500px; 
+  font-size: 12px;
+}
+
+/* limitation avis litteraux - motivation */
+.compteurAvisLitteraux {
+	margin-bottom: 3px;
+	margin-top: 3px;
+}
+.boutonSiam {
+  background-color: #ccf;
+  border: none;
+  color: black;
+  padding: 10px 20px;
+  text-align: center;
+  text-decoration: none;
+  display: inline-block;
+  margin-top: 20px;
+  cursor: pointer;
+  border-radius: 16px;
+  font-weight: bold;
+}
+
+.boutonSiam:hover {
+    border: 1px solid #66c;
+    }
+
+.titreSiam{
+	color: #ffffff; 
+	font: bold italic 15px Georgia, "Times New Roman", Times, serif; 
+	text-transform: none;
+	background-color : #6666cc;
+	text-align: center;
+}
+
+.titreSiamh1 {
+	color: #3333cc; 
+	font-family: Georgia, "Times New Roman", Times, serif;
+	 font-size: 16px; 
+	 font-style: normal; 
+	 font-variant: normal; 
+	 font-weight: bold; 
+	 text-transform: none;
+}
+
+/* Début gestion des fenetres modale */
+dialog::backdrop {
+	background: rgba(0, 0, 0, 0.25);
+}
+
+dialog {
+	border:none;
+}
+
+.modale-fixe-centree {
+	position:fixed;
+}
+
+.modale-fixe-droite {
+	position:fixed;
+	left: 65%;
+	top: 15%;
+	bottom: 15%;
+}
+
+.titre-modal {
+	margin-right: 10%;
+	margin-left: 10%;
+	font-weight: bold;
+  	text-align: center;
+  	color: #009;
+  	margin-bottom: 5%;
+  	font-size: 18px;
+}
+
+.texte-modal {
+	font-size: 12px;
+	margin-bottom: 1em;
+}
+/* la croix pour fermer les fenêtres modales */
+.close {
+	color: #aaaaaa;
+	float: right;
+	font-size: 18px;
+	font-weight: bold;
+}
+.close:hover, .close:focus {
+	color: #000;
+	cursor: pointer;
+}
+
+/* Fin gestion des fenetres modale */
+
+.width50Percent {
+	width: 50%;
+}
+
+.zone-avis {
+border: #009 solid 2px;
+  margin-left: 10%;
+  margin-right: 10%;
+  margin-top: 1em;
+  padding: 1em;
+}
+
+.bouton-zone-avis {
+  margin-top: 1em;
+}
+
+
+.titre-zone-avis {
+  text-align: left;
+  margin-left: 10%;
+  color: #009;
+}
+
+input[type=number]{
+	width: 5em;
+}
+
+.bordure-gauche-blanche {
+	border-left: solid white 3px !important;
+}
+
+

@@ -42,17 +42,23 @@ function picture(label: string, file: string, alt = label) {
   return `<img alt="${alt}" src="${source(file)}" border="0">`
 }
 
-function mailDetail(date: string, subject: string, body: string) {
-  return `<form name="f_message"></form>
-    <table width="650px" role="presentation"><tr><td align="right" nowrap>
-      <a href="#ecrire">${picture('Répondre au message', 'g_repondre.gif')}</a>&nbsp;
+function mailbar(actions: string) {
+  return `<td valign="top"><img alt="" width="15" height="50" src="${source('o_bord_gauche.jpg')}"></td><td valign="top" width="100%">
+    <table width="100%" height="36px" bgcolor="#6666FF" border="0" cellspacing="0" cellpadding="0" role="presentation"><tr>${actions}</tr></table>
+    </td><td nowrap valign="top"><img alt="" width="30" height="36" src="${source('o_bord_droit.jpg')}"></td>`
+}
+
+function mailDetail(date: string, subject: string, sender: string, paragraphs: string[]) {
+  const field = (name: string, value: string) => `<tr><td class="infoMessages"><b>${name}&nbsp;: </b>${value}</td></tr>`
+  return `<table width="650px" border="0" cellspacing="0" cellpadding="0" role="presentation"><form name="f_message"></form><tr>
+    ${mailbar(`<td align="right" nowrap>&nbsp; <a href="#ecrire">${picture('Répondre au message', 'g_repondre.gif')}</a>&nbsp;
       <a href="#courrier">${picture('Retour à la liste des messages', 'g_retour_l.gif')}</a>&nbsp;
-      <a href="#imprimer">${picture('Imprimer le détail du message', 'g_imprimer.gif')}</a>
-    </td></tr></table>
-    <table role="presentation"><tr><td class="infoMessages"><b>Date</b> ${date}</td></tr>
-      <tr><td class="infoMessages"><b>Objet</b> ${subject}</td></tr>
-      <tr><td class="infoMessages"><b>Émetteur</b> Secrétariat</td></tr>
-      <tr><td><pre>Bonjour,\n\n${body}\n\nLe secrétariat</pre><font color="white">[0000000]</font></td></tr></table>`
+      <a href="#imprimer">${picture('Imprimer le détail du message', 'g_imprimer.gif')}</a></td>`)}</tr>
+    <tr><td colspan="3"><table width="100%" border="0" cellspacing="0" cellpadding="2" role="presentation">
+      ${field('Date', date)}${field('Objet', subject)}${field('Theme', 'Carrière')}${field('Emetteur', sender)}${field('Récepteur(s)', 'Camille Martin')}
+      <tr><td><pre><table style="width: 95%; font-size: 13px; text-align: justify;" role="presentation">${paragraphs.map(text => `<tr><td>${text}</td></tr><tr><td></td></tr>`).join('')}</table></pre>
+        <font color="white">[0000000]</font></td></tr>
+    </table></td></tr></table>`
 }
 
 const pages: Record<string, string> = {
@@ -68,8 +74,18 @@ const pages: Record<string, string> = {
         <a href="#valider"><img name="imgval" alt="Valider" src="${source('b_valider_of.gif')}"></a>
       </td></tr></table><output></output>
     </form>`,
-  message: mailDetail('12/06/2026', 'Affectation pour la rentrée', 'Votre affectation est consultable dans votre dossier.'),
-  formation: mailDetail('04/06/2026', 'Réunion de préparation', 'La réunion de préparation aura lieu mercredi après-midi.'),
+  message: mailDetail('12/06/2026 09:14', 'Affectation pour la rentrée 2026', 'Division des personnels enseignants', [
+    '<span style="color: red; font-weight: bold;">ATTENTION : ce message concerne exclusivement les personnels titulaires.</span>',
+    'Madame,',
+    'Votre affectation pour la rentrée 2026 est désormais consultable dans l’onglet <b>Affectations</b> de votre dossier.',
+    'Bien cordialement,',
+    'La division des personnels enseignants'
+  ]),
+  formation: mailDetail('04/06/2026 16:02', 'Réunion de préparation de la rentrée', 'Secrétariat du Collège des Alizés', [
+    'Madame,',
+    'La réunion de préparation de la rentrée aura lieu mercredi après-midi en salle des professeurs.',
+    'Le secrétariat'
+  ]),
   ecrire: `<form name="f_message">
     <table width="650" role="presentation"><tr>
       <td class="sousMenuCourrier">Choix du thème <select name="codeThemeEnCours"><option>Carrière</option></select></td>
@@ -127,41 +143,50 @@ const pages: Record<string, string> = {
   quitter: '<h1>Fin de la démonstration</h1><a href="#accueil">Recommencer</a>'
 }
 
+const inboxMessages = [
+  ['message', 'Affectation pour la rentrée 2026', '12/06/2026 09:14'],
+  ['formation', 'Réunion de préparation de la rentrée', '04/06/2026 16:02'],
+  ['message', 'RE : Changement d’adresse', '02/10/2025 08:47'],
+  ['message', 'Campagne de promotion : ouverture du serveur', '18/03/2025 10:30'],
+  ['message', 'Avancement d’échelon', '15/01/2025 14:05'],
+  ['message', 'Rappel - Pensez à compléter votre curriculum vitae avant la campag ... ', '03/12/2024 18:22']
+] as const
+
 function inbox(page: string) {
-  const folder = page === 'envoyes' ? 'émis' : 'reçu'
-  return `<table border="0" cellspacing="0" cellpadding="0" role="presentation" width="650px"><tr>
-    <td valign="top"><img alt="" src="${source('o_bord_gauche.jpg')}"></td>
-    <td valign="top" width="100%">
-    <table bgcolor="#6666FF" width="625px" height="36px" cellspacing="0" cellpadding="0" role="presentation"><tr>
-      <td class="sousMenuCourrier" nowrap><b>Choix du thème</b>
-        <select id="folder" name="codeThemeEnCours"><option>Tous les thèmes</option><option>Carrière</option><option>Formation</option></select>
-      </td><td align="right" nowrap>
-        <a href="#courrier">${picture('Reçus', 'bc_recus.gif', 'Dossier messages reçus')}</a>
-        <a href="#ecrire">${picture('Écrire', 'bc_ecrire.gif', 'Écrire un message')}</a>
-        <a href="#envoyes">${picture('Envoyés', 'bc_envoyes.gif', 'Dossier messages envoyés')}</a>
-        <a href="#archives">${picture('Archives', 'archive.gif', 'Messages archivés')}</a>
-      </td>
-    </tr></table>
-    </td><td valign="top"><img alt="" src="${source('o_bord_droit.jpg')}"></td></tr>
+  const themes = ['Affectation', 'Autres thèmes', 'Carrière', 'Gestion collective', 'Tous']
+  const rows = page === 'courrier'
+    ? inboxMessages.map(([href, subject, date], index) => {
+        const style = index ? 'texte' : 'texteBold'
+        return `<tr bgcolor="${index % 2 ? '#F0F0FF' : '#FFFFFF'}" data-theme="Carrière"><td>&nbsp;</td><td align="left"><a href="#${href}" style="font-weight: normal; text-decoration: underline"><span class="${style}Souligne">${subject}</span></a></td><td class="${style}" align="right">${date}</td></tr>`
+      }).join('')
+    : '<tr><td colspan="3">Aucun message dans ce dossier.</td></tr>'
+  return `<table border="0" cellspacing="0" cellpadding="0" role="presentation" width="650px"><form name="f_message"></form><tr>
+    ${mailbar(`<td class="sousMenuCourrier" nowrap><b>Choix du thème :&nbsp;</b><select id="folder" name="codeThemeEnCours">${themes.map(theme => `<option${theme === 'Carrière' ? ' selected' : ''}>${theme}</option>`).join('')}</select></td>
+      <td align="right" nowrap>
+        <a href="#courrier">${picture('Reçus', 'bc_recus.gif', 'Dossier messages reçus')}</a> &nbsp;
+        <a href="#ecrire">${picture('Écrire', 'bc_ecrire.gif', 'Ecrire un message')}</a> &nbsp;
+        <a href="#envoyes">${picture('Envoyés', 'bc_envoyes.gif', 'Dossier messages envoyés')}</a> &nbsp;
+        <a href="#archives">${picture('Archives', 'archive.gif', 'Messages archivés')}</a></td>`)}</tr>
     ${page === 'courrier'
-      ? `<tr><td colspan="3" class="infoMessages">
-      <table class="infoMessages" width="100%" cellspacing="0" cellpadding="2" role="presentation">
-        <tr><td colspan="3"><b>Informations boîte aux lettres :</b></td></tr>
-        <tr><td width="5%"></td><td width="25%"><b>Carrière</b></td><td>1 message non lu</td></tr>
+      ? `<tr><td colspan="3" bgcolor="#CCCCFF" class="infoMessages" nowrap>
+      <table class="infoMessages" width="100%" bgcolor="#CCCCFF" border="0" cellspacing="0" cellpadding="2" role="presentation">
+        <tr><td colspan="3"><b>Informations boite aux lettres :</b></td></tr>
+        <tr><td width="5%">&nbsp;</td><td width="25%"><b>Autres thèmes</b></td><td> : 2 messages non lus </td></tr>
+        <tr><td width="5%">&nbsp;</td><td width="25%"><b>Carrière</b></td><td> : 1 messages non lus </td></tr>
       </table>
-    </td></tr>`
+    </td></tr>
+    <tr><td colspan="3" bgcolor="#F0F0FF"><img alt="" src="${source('vide.gif')}" height="5"></td></tr>`
       : ''}
-    <tr><td colspan="3" height="22" class="infoMessages"><b>Courrier carrière ${folder} :</b></td></tr>
-    <tr><td colspan="3"><table width="100%" cellspacing="0" cellpadding="2" role="presentation">
-      ${page === 'courrier'
-        ? `<tr data-theme="Carrière"><td></td><td><a href="#message"><span class="texteBoldSouligne">Affectation pour la rentrée</span></a></td><td align="right" class="texteBold">12/06/2026</td></tr>
-           <tr data-theme="Formation" bgcolor="#F0F0FF"><td></td><td><a href="#formation"><span class="texteSouligne">Réunion de préparation</span></a></td><td align="right" class="texte">04/06/2026</td></tr>`
-        : '<tr><td>Aucun message dans ce dossier.</td></tr>'}
+    <tr><td colspan="3" height="22px" width="100%" bgcolor="#CCCCFF" class="infoMessages" nowrap><b> Courrier carrière ${page === 'envoyes' ? 'émis' : 'reçu'} : </b></td></tr>
+    <tr><td colspan="3"><table width="100%" border="0" cellspacing="0" cellpadding="2" role="presentation">
+      ${rows}
+      <tr><td colspan="3" bgcolor="#CCCCFF"><img alt="" src="${source('vide.gif')}" height="1"></td></tr>
     </table></td></tr></table>`
 }
 
 const dossierTabs = [
   ['dossier', 'Synthèse', 'Dossier_Synthese'],
+  ['perso', 'Données personnelles', 'Dossier_Perso'],
   ['carriere', 'Carrière', 'Dossier_Carriere'],
   ['affectation', 'Affectation', 'Dossier_AffectationDetachementJSP'],
   ['anciennete', 'Ancienneté', 'Dossier_Anciennete'],
@@ -178,22 +203,72 @@ const cvTabs = [
   ['edition', 'Éditer votre CV', 'Cv_Editer']
 ] as const
 
+function introduction(title: string, paragraphs: string[]) {
+  return `<table width="590" border="1" bordercolor="#CFCFFF" cellspacing="0" cellpadding="0" role="presentation"><tr><td class="cellule">
+    <table border="0" cellspacing="0" cellpadding="5" role="presentation">
+      <tr valign="top" bgcolor="#CFCFFF"><td class="cellule" valign="middle" align="center"><font color="#0000AA"><b><i>${title}</i></b></font></td></tr>
+      ${paragraphs.map(text => `<tr><td class="cellule" align="left"> ${text} </td></tr>`).join('')}
+    </table>
+  </td></tr></table>`
+}
+
+// The footer V4 puts under each CV list.
+function cvFooter(href: string, width: string, legend = '') {
+  return `<table width="${width}" border="0" cellspacing="0" cellpadding="0" role="presentation"><tr>
+    <td class="cellule" height="100%" width="100%"><hr color="#6666FF">
+      <font size="1"> &nbsp;Pour supprimer une ligne, cliquez sur l’icône&nbsp; <img alt="Supprimer la référence" width="14" height="14" border="0" src="${source('pb_supprimer_of.gif')}"> . </font>${legend}</td>
+    <td class="cellule" bgcolor="#FFFFFF" align="right"><a href="#${href}">${picture('Ajouter', 'b_ajouter_of.gif')}</a></td>
+    <td valign="top"><hr width="10px" color="#6666FF"></td>
+  </tr></table>`
+}
+
+function nothing(href: string) {
+  return `<table width="641" border="0" cellspacing="0" cellpadding="0" role="presentation">
+    <tr><td class="infoMessagesBlc" align="center"><br><b>Aucun enregistrement.</b></td></tr>
+    <tr><td class="cellule"></td></tr>
+    <tr><td class="cellule">${cvFooter(href, '100%')}</td></tr>
+  </table>`
+}
+
 function curriculum(tab: string) {
   const remove = `<table role="presentation"><tr><td class="cellule"><a href="#retirer">${picture('Supprimer la référence', 'pb_supprimer_of.gif')}</a></td></tr></table>`
   const add = (href: string) => `<table width="641" role="presentation"><tr><td>Compléter le CV</td><td><a href="#${href}">${picture('Ajouter', 'b_ajouter_of.gif')}</a></td></tr></table>`
   const content: Record<string, string> = {
-    diplomes: `<table class="v4-diplomes" width="900" cellspacing="0" cellpadding="5" role="presentation"><tr bgcolor="#0000AA">
-      ${['', 'Type', 'Spécialité', 'Diplôme', 'Libellé', 'Année', 'Organisme', ''].map(name => `<td class="cellule">${name}</td>`).join('')}<td></td></tr>
-      <tr><td></td><td>${picture('Type de formation', 'formationI.gif')}Université</td>
-        <td>Mathématiques</td><td>Master métiers de l’enseignement</td><td>Master MEEF</td>
-        <td>2019</td><td>Université des Alizés</td><td></td><td>${remove}</td></tr></table>${add('ajout-diplome')}`,
+    diplomes: `<table width="900" border="0" cellspacing="0" cellpadding="0" role="presentation">
+      <tr><td width="100%" class="cellule" bgcolor="#CFCFFF" colspan="6"><font color="#0000AA"><b>Diplômes</b></font></td></tr>
+      <tr><td class="cellule"><table border="0" cellspacing="0" cellpadding="5" role="presentation">
+        <tr valign="top" bgcolor="#0000AA"><td class="cellule" width="15">&nbsp;</td>${[['Type', 100], ['Spécialité', 125], ['Diplôme', 150], ['Libellé', 200], ['Année', 30], ['Organisme', 100], ['Enregistré', 15]].map(([name, width]) =>
+          `<td class="cellule" valign="middle" align="center" width="${width}"><font color="#FFFFFF">${name}</font></td>`).join('')}<td class="cellule" width="30">&nbsp;</td></tr>
+        ${diplomas.map(([type, specialty, diploma, title, year, school], index) => {
+          const color = index % 2 ? '#F0F0FF' : '#FFFFFF'
+          const cell = (value: string) => `<td class="cellule" align="left" bgcolor="${color}">${value}&nbsp;</td>`
+          return `<tr bgcolor="${color}"><td align="left" nowrap> &nbsp; </td>
+            <td class="cellule" align="left" bgcolor="${color}">${picture('type de formation', 'formationI.gif')}&nbsp; ${type}</td>${cell(specialty)}${cell(diploma)}
+            <td class="cellule" align="left" bgcolor="${color}"><table role="presentation"><tr><td class="cellule"><a href="#ajout-diplome">${title}</a></td></tr></table></td>
+            ${cell(year)}${cell(school)}<td class="cellule" align="center">&nbsp;</td><td class="cellule">${remove}</td></tr>`
+        }).join('')}
+      </table></td></tr>
+      <tr><td class="cellule">${cvFooter('ajout-diplome', '100%', `<br><font size="1"> Type de formation : ${picture('type de formation', 'formationI.gif')} initiale, ${picture('type de formation', 'formationC.gif')} continue. </font> &nbsp; `)}<br></td></tr>
+    </table><table width="900" border="0" cellspacing="0" cellpadding="0" role="presentation">
+      <tr><td width="100%" class="cellule" bgcolor="#CFCFFF" colspan="6"><font color="#0000AA"><b>Titres et Habilitations</b></font></td></tr>
+      <tr><td class="infoMessagesBlc" align="center"><br><b>Aucun enregistrement.</b></td></tr>
+    </table>`,
     formations: `<table width="700px" role="presentation">
       <tr><td class="cellule" colspan="6" bgcolor="#CFCFFF">Formations suivies de courte durée</td></tr>
       <tr bgcolor="#FFFFDD"><td></td><td>Numérique éducatif</td><td>Construire un parcours interactif</td><td>6 heures</td><td>2025/2026</td><td>${remove}</td></tr>
       <tr bgcolor="#FFFFFF"><td></td><td>Langues vivantes</td><td>Préparer la certification en anglais</td><td>2 jours</td><td>2024/2025</td><td>${remove}</td></tr></table>${add('ajout-formation')}`,
-    activites: `<p>Coordination de l’équipe de mathématiques</p>${add('ajout-activite')}`,
-    personnel: `<table width="630px" role="presentation"><tr><td>Animation d’un club de jeux de société</td><td>${remove}</td></tr></table>${add('ajout-personnel')}`,
-    distinctions: `<p>Aucune distinction enregistrée</p>${add('ajout-distinction')}`,
+    activites: nothing('ajout-activite'),
+    personnel: `<table border="0" cellspacing="0" cellpadding="5" bgcolor="#FFFFFF" width="630px" role="presentation">
+      <tr valign="top" bgcolor="#0000AA"><td class="cellule" width="100%" align="center" valign="middle" colspan="2"><font color="#FFFFFF">Indiquez vos activités sportives, culturelles, associatives...</font></td></tr>
+      ${['Depuis 2018 : Animation d’un club de jeux de société', 'Depuis 2021 : Course à pied'].map(activity => `<tr bgcolor="#FFFFFF">
+        <td class="cellule"><table role="presentation"><tr><td class="cellule"> &nbsp;<a href="#ajout-personnel">${activity}</a><br></td></tr></table></td>
+        <td class="cellule" height="25px" align="right" valign="middle">${remove}</td></tr>`).join('')}
+    </table><table width="630px" border="0" cellspacing="0" cellpadding="0" role="presentation"><tr>
+      <td class="cellule" valign="top" height="100%" width="86%"><hr color="#6666FF"><font size="1">&nbsp;Pour modifier une ligne, cliquez sur le titre.</font><br>
+        <font size="1">&nbsp;Pour supprimer une ligne, cliquez sur l’icône&nbsp;<img alt="Supprimer la référence" width="14" height="14" border="0" src="${source('pb_supprimer_of.gif')}">.</font></td>
+      <td class="cellule" valign="top" bgcolor="#FFFFFF" align="right"><a href="#ajout-personnel">${picture('Ajouter', 'b_ajouter_of.gif')}</a></td>
+    </tr></table>`,
+    distinctions: nothing('ajout-distinction'),
     edition: `<table width="100%" border="1" role="presentation">
       <tr><td class="cellule" width="100%"><table width="100%" role="presentation">
       <tr><td colspan="2" class="cellule" bgcolor="#CFCFFF"><font>Mme&nbsp;</font><font>C</font><font size="1">AMILLE&nbsp;</font><font>MARTIN</font></td></tr>
@@ -219,8 +294,19 @@ function curriculum(tab: string) {
       <tr><td colspan="2"><a href="#imprimer">${picture('Editer au format pdf', 'b_imprimerTel.gif')}</a></td></tr>
     </table>`
   }
-  return tabs(cvTabs, tab) + (content[tab] ?? '<p>Choisissez un onglet pour consulter ou compléter votre CV.</p>') + '<output></output>'
+  return tabs(cvTabs, tab) + (content[tab] ?? introduction('Cliquez sur l’un des onglets pour accéder à une rubrique de votre CV', [
+    'Afin de mieux faire connaître vos aptitudes, vos goûts et vos compétences, vous pouvez, si vous le désirez, saisir des informations qui ne sont pas encore dans votre dossier.',
+    'La saisie des données qualitatives de votre curriculum vitae ainsi que leur mise à jour sont laissées à votre libre appréciation.',
+    'Ces informations seront consultables par votre gestionnaire ainsi que par les corps d’inspection. Vous pourrez également communiquer votre curriculum vitae lors d’opérations de promotions ultérieures.',
+    'Conformément à la loi ‘informatique et libertés’ du 6 janvier 1978, vous bénéficiez d’un droit d’accès et de rectification aux informations qui vous concernent. Si vous souhaitez exercer ce droit et obtenir communication des informations vous concernant, veuillez vous adresser à votre gestionnaire.'
+  ])) + '<output></output>'
 }
+
+const diplomas = [
+  ['Diplôme universitaire', 'Mathématiques', 'Master', 'Master métiers de l’enseignement', '2019', 'Université des Alizés'],
+  ['Diplôme universitaire', 'Mathématiques', 'Licence', 'Licence mention mathématiques', '2017', 'Université des Alizés'],
+  ['Diplôme universitaire', 'Série générale', 'Baccalauréat général', 'Baccalauréat général', '2014', '']
+] as const
 
 const editors = new Map([
   ['ajout-diplome', 'diplomes'],
@@ -288,12 +374,15 @@ function perspectives(tab: string) {
   const content: Record<string, string> = {
     'promotions': `<table role="presentation" width="100%" cellspacing="10" cellpadding="0">
       <tr><td align="center"><table role="presentation" width="100%" cellpadding="5" bgcolor="#FFFFFF">
-        <tr><td align="left" bgcolor="#EEEEFF" nowrap><b>Avancement d’échelon</b></td>
-          <td align="left" bgcolor="#EEEEFF" width="100%"><ul><li>6<sup>e</sup> échelon à compter de la prochaine rentrée.</li></ul></td>
+        <tr><td nowrap bgcolor="#EEEEFF" valign="top" align="left"><b> Promotion d’échelon : </b></td>
+          <td width="100%" bgcolor="#EEEEFF" valign="top" align="left"><ul><li>7<sup>ème</sup> échelon le 01/09/2027 (ancienneté) </li></ul></td>
         </tr></table></td></tr>
       <tr><td align="right"><form><a href="#imprimer">${picture('Imprimer', 'impression_grand_bouton.jpg')}</a></form></td></tr>
     </table>`,
-    'autres-affectations': links('Changer d’affectation', ['le mouvement interacadémique', 'les postes spécifiques', 'les missions à l’étranger']),
+    'autres-affectations': `<table width="100%" border="0" cellspacing="10" cellpadding="0" class="info2" role="presentation">
+      <tr><td><b>Vous pouvez demander votre affectation :</b></td></tr>
+      <tr><td> • sur un <a class="lienInfo" href="#guides">poste spécifique</a> (CPGE, sections internationales...)<br><br> • dans l’<a class="lienInfo" href="#guides">enseignement supérieur</a><br><br> • en <a class="lienInfo" href="#guides">Nouvelle Calédonie et dans les territoires d’outre mer</a><br><br> • en <a class="lienInfo" href="#guides">détachement pour enseigner à l’étranger</a></td></tr>
+    </table>`,
     'autres-parcours': links('Faire évoluer son parcours professionnel', ['les possibilités de détachement', 'les concours internes', 'les dispositifs de formation']),
     // V4 puts these links in a single-row table, with a leading <br>.
     'cessation': `<table role="presentation" width="100%" border="0" cellspacing="10" cellpadding="0" class="info2"><tr><td>
@@ -301,41 +390,124 @@ function perspectives(tab: string) {
       • la <a class="lienInfo" href="#guides">démission</a><br><br>
       • la <a class="lienInfo" href="#guides">retraite</a></td></tr></table>`
   }
-  return tabs(perspectiveTabs, tab) + (content[tab] ?? '<p>Choisissez un onglet pour consulter vos perspectives de carrière.</p>')
+  return tabs(perspectiveTabs, tab) + (content[tab] ?? introduction('Cliquez sur l’un des onglets pour accéder à une rubrique de vos perspectives de carrière.', [
+    'Afin de mieux faire connaître vos perspectives d’évolution de votre carrière, vous pouvez, si vous le désirez, visualiser les différents choix qui vous sont accessibles.'
+  ]))
+}
+
+// V4's own buttons under the dossier panels.
+function dossierActions(question = true) {
+  return `<table height="100%" border="0" align="right" role="presentation"><tr width="100%" valign="top"><td align="right">
+    <table border="0" role="presentation"><tr valign="top">
+      ${question ? `<td align="right"><a href="#ecrire">${picture('Poser une question', 'b_question_of.gif')}</a></td>` : ''}
+      <td align="right"><a href="#imprimer">${picture('imprimer', 'impression_grand_bouton.jpg')}</a></td>
+    </tr></table>
+  </td></tr></table>`
 }
 
 function dossier(tab: string) {
-  function summary(title: string, value: string) {
+  function box(title: string, value: string) {
     return `<table width="100%" border="1" cellpadding="3">
-      <tr><th bgcolor="#CCCCFF" height="20" scope="col">${title}</th></tr>
-      <tr><td valign="top">${value}<br><br></td></tr>
+      <tr><th bgcolor="#CCCCFF" height="20px">${title}</th></tr>
+      <tr><td valign="top">${value}</td></tr>
     </table>`
   }
-  const summaries: Record<string, string[][]> = {
-    carriere: [['Grade', 'Classe normale'], ['Échelon', '6']],
-    affectation: [['Établissement', 'Collège des Alizés'], ['Commune', 'Rouen']]
-  } as const
+  const identity = box('Vous êtes... ', 'Mme&nbsp; <font size="1mm"><font size="3mm">C</font>AMILLE&nbsp; </font>MARTIN,<br> Né(e)&nbsp; le 14/03/1992. <br>Numen : 00X0000000ABC')
+  const address = box('Votre adresse... ', '12&nbsp;&nbsp;rue&nbsp;DES ALIZÉS<br>76000&nbsp;ROUEN<br> Tél : 02.00.00.00.00<br>Mail professionnel : camille.martin@example.org<br>Mail de notification : camille.martin@example.org')
+  const situation = [
+    ['Statut', 'Fonctionnaire de l’ Education Nationale', '01/09/2019'],
+    ['Corps', 'professeur certifié', '01/09/2019'],
+    ['Grade', 'professeur certifié de classe normale', '01/09/2019'],
+    ['Echelon ', '06', '01/09/2024'],
+    ['Discipline de recrutement', 'mathématiques', '01/09/2019'],
+    ['Position', 'en activité', '01/09/2019'],
+    ['Modalité service', 'travail à temps plein', '01/09/2019']
+  ]
+  const steps = [
+    ['<b>6ème&nbsp;échelon </b>', 'Accès par ancienneté', '01/09/2024'],
+    ['5ème&nbsp;échelon ', 'Accès par ancienneté', '01/09/2022'],
+    ['4ème&nbsp;échelon ', 'Accès par ancienneté', '01/09/2020'],
+    ['3ème&nbsp;échelon ', 'Accès par 1ère nomination ou classement', '01/09/2019']
+  ]
+  const postings = [
+    ['Depuis le 01/09/2019', '', 'Collège des Alizés Rouen', 'Rattachement administratif'],
+    ['Du 01/09/2026 au 31/08/2027', '18 h - enseignement (mathématiques)', 'Collège des Alizés Rouen', 'Affectation à titre définitif'],
+    ['Du 01/09/2025 au 31/08/2026', '4 h - enseignement (mathématiques) (Secondaire)', 'Lycée des Falaises Rouen', 'Affectation à l’année']
+  ]
+  const seniority = (bold: boolean, color: string, label: string, value: string, grade = false) => {
+    const text = (value: string) => bold ? `<b>${value}</b>` : value
+    return `<tr><td width="2%" bgcolor="${color}">&nbsp;</td>${grade ? `<td width="3%" bgcolor="${color}">&nbsp;</td><td width="69%" align="left" bgcolor="${color}">` : `<td width="68%" colspan="2" align="left" bgcolor="${color}">`}${text(label)}</td><td width="30%" align="right" bgcolor="${color}">${text(value)}</td></tr>`
+  }
   const details: Record<string, string> = {
-    dossier: `<table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr>
+    dossier: `<table width="100%" height="100%" cellspacing="0" cellpadding="0" border="0" role="presentation"><tr>
       <td width="50%" valign="top">
-        ${summary('Corps et grade', 'Professeurs certifiés de classe normale<br>6<sup>e</sup> échelon')}
-        ${summary('Discipline', 'Mathématiques')}
+        ${identity}${address}
+        ${box('Vos affectations... ', 'Vous êtes rattaché(e) administrativement à:&nbsp; Collège des Alizés Rouen<br><br>Vous êtes affecté(e) à titre définitif:&nbsp; Collège des Alizés Rouen<br><br>')}
       </td><td width="50%" valign="top">
-        ${summary('Affectation', 'Collège des Alizés<br>Rouen')}
-        ${summary('Académie', 'Normandie')}
+        <table width="100%" border="1" cellpadding="0"><tr><td width="100%">
+          <table width="100%" border="0" bgcolor="#CCCCFF" cellspacing="0" cellpadding="3" role="presentation"><tr><th height="20px" width="80%">Votre situation administrative...</th><td height="20px" width="20%" align="center">Depuis</td></tr></table>
+        </td></tr><tr><td>
+          <table width="100%" border="0" bgcolor="#FFFFFF" cellpadding="2" role="presentation">${situation.map(([name, value, since]) => `<tr><td valign="top">${name}</td><td valign="top">${value}</td><td align="right" valign="top">${since}</td></tr>`).join('')}</table>
+        </td></tr></table><br>
+        <form name="imprimer"><a href="#imprimer"><img alt="imprimer" border="0" src="${source('impression_grand_bouton.jpg')}" align="right" width="59" height="32"></a></form>
       </td>
     </tr></table>`,
-    droits: `<table bgcolor="#330099" width="100%" role="presentation"><tr><td><b><font color="#FFFFFF">Mise à jour de votre situation</font></b></td></tr></table>
-      <table bgcolor="#FFFFFF" width="100%" role="presentation"><tr><td width="10%"></td><td>Vous pouvez signaler un changement à votre gestionnaire.</td></tr>
-      <tr bgcolor="#AFAFFF"><td></td><td>Votre situation est à jour.</td></tr>
-      <tr><td></td><td><a href="#aide">${picture('Modifier ma situation', 'modifier.jpg', '')}</a></td></tr></table>`,
-    anciennete: `<table width="100%" cellspacing="0" cellpadding="5"><tr><td bgcolor="#330099" colspan="3"><b>Anciennetés</b></td><td align="right" bgcolor="#330099">au 01/09/2026</td></tr>
-      <tr><td width="2%"></td><td colspan="2">Ancienneté dans le corps</td><td align="right">7 ans</td></tr>
-      <tr><td width="2%"></td><td width="3%"></td><td>Ancienneté dans le grade</td><td align="right">7 ans</td></tr></table>`,
-    rapports: '<text><center><b>Aucun rapport à consulter.</b></center></text>'
+    perso: `<table width="100%" cellspacing="0" cellpadding="0" border="0" role="presentation"><tr><td width="50%" valign="top">${identity}${address}</td><td width="50%" valign="top">
+      ${box('Signaler un changement... ', `Vous pouvez signaler un changement de situation à votre gestionnaire.<br><br><a href="#ecrire">${picture('Poser une question', 'b_question_of.gif')}</a>`)}</td></tr></table>`,
+    carriere: `<div id="debut"><table bgcolor="green" width="100%" border="0" cellspacing="0" cellpadding="5" role="presentation"><tr>
+        <td width="3%" bgcolor="#330099">&nbsp;</td><td width="86%" align="center" bgcolor="#330099"><b><font color="#FFFFFF">Corps/Grades/Echelons</font></b></td><td width="14%" align="center" bgcolor="#330099"><font color="#FFFFFF">Depuis le</font></td>
+      </tr></table>
+      <table role="presentation"><tr><td width="100%" bgcolor="#FFFFFF"><font size="1">Cliquez sur les triangles <img src="${source('triangle_droite.gif')}" width="12" height="12" alt="triangle droite"><img src="${source('triangle_bas.gif')}" width="12" height="12" alt="triangle bas"> pour afficher / masquer les grades de chaque corps ou les échelons de chaque grade </font></td></tr></table></div>
+      <div id="ligne-1"><table width="100%" border="0" cellspacing="0" cellpadding="2" bgcolor="#CCCCFF" role="presentation"><tr valign="top">
+        <td width="3%"><a href="#carriere"><img src="${source('triangle_bas.gif')}" border="0" width="12" height="12" alt="Afficher/masquer les grades"></a></td>
+        <td width="86%"><b>Corps actuel: professeur certifié</b><br>Accès par concours externe<br>Discipline de recrutement: mathématiques<br>Ancienneté de corps: 07&nbsp;ans&nbsp; au 01/09/2026<br>Date de stagiarisation : 01/09/2019<br>Date de titularisation : 01/09/2020</td>
+        <td width="14%" align="center">01/09/2019&nbsp; </td>
+      </tr></table></div>
+      <div id="ligne-1-1"><table width="100%" border="0" cellspacing="0" cellpadding="2" role="presentation"><tr valign="top" bgcolor="#FFFFFF">
+        <td width="5%"><div align="right"><a href="#carriere"><img src="${source('triangle_bas.gif')}" border="0" width="12" height="12" alt="Afficher/masquer les échelons"></a></div></td>
+        <td width="2%" bgcolor="#FFFFDD"><b>.</b></td><td width="81%" bgcolor="#FFFFDD"><b>Grade actuel: professeur certifié de classe normale</b><br>&nbsp;&nbsp;&nbsp;Accès par concours externe<br>&nbsp;&nbsp;&nbsp;Ancienneté de grade: 07&nbsp;ans&nbsp; au 01/09/2026</td>
+        <td width="12%" align="center" bgcolor="#FFFFDD">01/09/2019</td>
+      </tr></table></div>
+      <div id="ligne-1-1-1"><table width="100%" border="0" cellspacing="0" cellpadding="2" role="presentation">${steps.map(([step, access, since], index) => {
+        const color = index ? '#FFFFF6' : '#FFFFFF'
+        return `<tr><td width="9%">&nbsp; </td><td bgcolor="${color}" width="2%"><b>.</b></td><td bgcolor="${color}" width="15%">${step}</td><td bgcolor="${color}" width="62%">${access}</td><td width="12%" align="center" bgcolor="${color}">${since}</td></tr>`
+      }).join('')}</table></div>
+      <div id="ligne-2">${dossierActions()}</div>`,
+    affectation: `<div id="debut"><table width="100%" class="toto2" border="0" cellspacing="0" cellpadding="5" role="presentation"><tr><td align="center"> Affectations et détachements </td></tr></table>
+      <table width="100%" role="presentation"><tr><td><table role="presentation"><tr><td valign="top" width="100%" bgcolor="#FFFFFF"><font size="2pt"> Cliquez sur les triangles <img src="${source('triangle_droite.gif')}" width="12" height="12" alt="triangle droite">
+        <img src="${source('triangle_bas.gif')}" width="12" height="12" alt="triangle bas"> pour afficher / masquer les affectations<br>[P]=Affectation Principale, [S]=Affectation secondaire </font></td></tr></table></td>
+        <td align="right">${dossierActions()}</td></tr></table></div><br>
+      <div id="ligne-0"><table width="100%" border="0" cellspacing="5" cellpadding="2" class="affectation2" role="presentation"><tr valign="top">
+        <td width="15px"><a href="#affectation" id="lien-pro-0"><img src="${source('triangle_bas.gif')}" border="0" width="10" height="10"></a></td>
+        <td><b> Depuis le 01/09/2019 </b><br>
+          <div id="pro-0"><table width="100%" class="affectation-ProTable" role="presentation"><tr><td><table class="affectation-Pro" cellspacing="0" cellpadding="5" role="presentation">
+            ${postings.map(cells => `<tr>${cells.map((cell, index) => `<td valign="top"${index % 3 ? '' : ' width="150px"'}> ${cell} </td>`).join('')}</tr>`).join('')}
+          </table></td></tr></table></div>
+          <span class="sstitreAff1">Collège des Alizés Rouen </span><br>
+          <a href="#affectation" id="lien-occ-0"><img src="${source('triangle_droite.gif')}" border="0" width="10" height="10"></a> Affectation à titre définitif
+        </td></tr></table></div><br>
+      <div class="titreAff"> HISTORIQUES </div>
+      <div id="ligne-1"><table width="100%" border="0" cellspacing="5" cellpadding="2" class="affectation1" role="presentation"><tr valign="top">
+        <td width="15px"></td>
+        <td><b> Du 01/09/2018 au 31/08/2019 </b><br><span class="sstitreAff1">Collège Jean Moulin Le Havre </span><br>Affectation en qualité de stagiaire</td>
+      </tr></table></div>`,
+    anciennete: `<table width="100%" border="0" cellspacing="0" cellpadding="5" role="presentation">
+        <tr><td width="70%" colspan="3" align="left" bgcolor="#330099"><font size="4" color="#FFFFFF"><b>Anciennetés</b></font></td><td width="30%" align="right" bgcolor="#330099"><font color="#FFFFFF">au 01/09/2026</font></td></tr>
+        ${seniority(true, '#CCCCFF', 'Ancienneté dans le corps&nbsp;professeur certifié', '7&nbsp;ans&nbsp;')}
+        ${seniority(true, '#FFFFFF', 'Ancienneté dans le grade professeur certifié de classe normale', '7&nbsp;ans&nbsp;', true)}
+      </table>${dossierActions()}`,
+    rapports: '<text><center><b>Ce service n’est pas activé.</b></center></text>',
+    droits: `<table width="100%" bgcolor="#330099" role="presentation"><tr><td align="center"><b><font color="#FFFFFF">Bénéficiaires de l’obligation d’emploi</font></b></td></tr></table>
+      <table width="100%" bgcolor="#FFFFFF" role="presentation">
+        <tr><td width="10%"></td><td width="90%"> De nouveaux droits sont accordés à certains bénéficiaires de l’obligation d’emploi. <br>Pour disposer d’une information complète, consulter le <a href="#guides">guide I-Prof</a>
+          <br>Dans le cadre de l’adaptation du poste de travail, des opérations du mouvement national ou de votre départ à la retraite, par exemple, des avantages peuvent vous être accordés (sous réserve de justificatifs).<br><br></td></tr>
+        <tr><td></td><td>Votre situation connue actuellement au regard de l’obligation d’emploi est la suivante : </td></tr>
+        <tr bgcolor="#AFAFFF"><td></td><td> Vous n’êtes pas bénéficiaire de l’obligation d’emploi </td></tr>
+        <tr height="20"><td colspan="2"></td></tr>
+        <tr><td></td><td>Pour mettre à jour votre situation, cliquez sur ce lien : <a href="#aide"><img border="0" align="middle" alt="" src="${source('modifier.jpg')}"></a></td></tr>
+      </table>`
   }
-  const content = details[tab] ?? `<table width="600px" border="1">${summaries[tab]?.map(([key, value]) => `<tr bgcolor="#FFFFFF"><th scope="row" bgcolor="#CCCCFF">${key}</th><td>${value}</td></tr>`).join('')}</table>`
-  return tabs(dossierTabs, tab) + content
+  return tabs(dossierTabs, tab) + details[tab]
 }
 
 export function fixture(page: string) {
@@ -344,6 +516,7 @@ export function fixture(page: string) {
   let main = Object.hasOwn(pages, page) ? pages[page] : undefined
   if (dossierTabs.some(([id]) => id === page)) {
     active = 'dossier'
+    code = page === 'carriere' ? 'Dossier_Carriere_CorpsGradeEch' : dossierTabs.find(([id]) => id === page)![2]
     main = dossier(page)
   } else if (page === 'perspectives' || perspectiveTabs.some(([id]) => id === page)) {
     active = 'perspectives'
@@ -355,7 +528,7 @@ export function fixture(page: string) {
     main = curriculum(page)
   } else if (editors.has(page)) {
     const tab = editors.get(page)!
-    code = cvTabs.find(([id]) => id === tab)![2] + '_MiseAJour'
+    code = cvTabs.find(([id]) => id === tab)![2] + '_MiseAJour.Nouveau'
     main = cvEditor(tab)
   } else if (page === 'message' || page === 'formation') {
     code = 'CourrierE_DetailMessage'
@@ -393,8 +566,8 @@ export function fixture(page: string) {
           return `<tr height="56px"><td align="center">${image}</td></tr>`
         }).join('')}
       </table><img src="${source('logoIprofV4.jpg')}" alt="" width="160" height="30">
-    </td><td valign="top" width="100%">${main}</td></tr></table></td></tr>
+    </td><td valign="top" width="100%">${main}<br><img alt="" border="0" src="${source('transparent.gif')}" height="1px" width="600px"></td></tr></table></td></tr>
   </table>
-  ${code ? `<table role="presentation" bgcolor="#eeeeff"><tr><td><font size="1" color="black">Code page : ${code}. Version IPROF 41.100.0.1</font></td></tr></table>` : ''}
+  ${code ? `<table border="0" bgcolor="#EEEEFF" role="presentation"><tr><td><font size="1mm" color="black">Code page : ${code}.${code === 'Presentation' ? ' Version IPROF 41.100.0.1' : ''}</font></td></tr></table>` : ''}
   <center><p>Accessibilité du site : Non conforme</p></center>`
 }

@@ -206,8 +206,7 @@ test('loaded Chromium extension on intercepted I-Prof pages', async (t) => {
       Consultation_Rapports_Inspection: 'Rapports d’inspection',
       Anciens_Rapports_Inspection: 'Anciens rapports d’inspection'
     })) {
-      html = fixture(code.includes('Rapports') ? 'rapports' : 'carriere')
-        + `<table bgcolor="#EEEEFF"><tr><td>Code page : ${code}. Version IPROF 4</td></tr></table>`
+      html = fixture(code.includes('Rapports') ? 'rapports' : 'carriere').replace(/Code page : \w+/, `Code page : ${code}`)
       await page.goto(normandie)
       await page.locator('html[data-bip]').waitFor()
       assert.equal(await page.title(), `${label} | I-Prof`)
@@ -376,16 +375,19 @@ test('loaded Chromium extension on intercepted I-Prof pages', async (t) => {
   })
 
   await t.test('postings use the direction set by the original disclosure image', async () => {
-    const source = 'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=#/triangle_droite.gif'
-    html = fixture('affectation').replace('Établissement', `<a href="#details"><img src="${source}" alt=""></a> Établissement`)
+    html = fixture('affectation')
     await page.goto(normandie)
-    const arrow = page.getByRole('link', { name: 'Afficher ou masquer les détails de l’affectation' })
-    await arrow.waitFor()
-    const image = arrow.locator('img')
-    assert.equal(await image.evaluate(el => getComputedStyle(el).transform), 'none')
-    await image.evaluate((el, src) => el.setAttribute('src', src), source.replace('triangle_droite', 'triangle_bas'))
-    await page.waitForFunction(() => getComputedStyle(document.querySelector('img[src*="/triangle_bas"]')!).transform !== 'none')
-    assert.equal(await arrow.getAttribute('href'), '#details')
+    // The portal opens the current posting and folds its occupation.
+    const arrows = page.getByRole('link', { name: 'Afficher ou masquer les détails de l’affectation' })
+    await arrows.first().waitFor()
+    assert.equal(await arrows.count(), 2)
+    const [open, folded] = [arrows.nth(0).locator('img'), arrows.nth(1).locator('img')]
+    assert.notEqual(await open.evaluate(el => getComputedStyle(el).transform), 'none')
+    assert.equal(await folded.evaluate(el => getComputedStyle(el).transform), 'none')
+    // The portal's script swaps the image: the arrow follows it.
+    await folded.evaluate(el => el.setAttribute('src', el.getAttribute('src')!.replace('triangle_droite', 'triangle_bas')))
+    await page.waitForFunction(() => getComputedStyle(document.querySelectorAll('#lien-occ-0 img')[0]!).transform !== 'none')
+    assert.equal(await arrows.nth(1).getAttribute('href'), '#affectation')
   })
 
   await t.test('V4 author styles stay readable in the inbox and dossier on small screens', async () => {
@@ -450,7 +452,7 @@ test('loaded Chromium extension on intercepted I-Prof pages', async (t) => {
         if (section === 'promotions') {
           assert.ok(await page.getByRole('link', { name: 'Imprimer' }).isVisible())
         } else {
-          assert.equal(await page.locator('a.lienInfo:visible').count(), 3)
+          assert.equal(await page.locator('a.lienInfo:visible').count(), section === 'autres-affectations' ? 4 : 3)
         }
       }
       // A single-row table is content, not a heading: it keeps the body colours.
@@ -466,8 +468,9 @@ test('loaded Chromium extension on intercepted I-Prof pages', async (t) => {
   await t.test('CV entries retain their labels, actions and original print layout', async () => {
     html = fixture('diplomes')
     await page.goto(normandie)
-    const entry = page.locator('[data-bip-cv-entry="diploma"]')
+    const entry = page.locator('[data-bip-cv-entry="diploma"]').first()
     await entry.waitFor()
+    assert.equal(await page.locator('[data-bip-cv-entry="diploma"]').count(), 3)
     assert.deepEqual(await entry.locator('.bip-cv-label').allTextContents(), ['Type', 'Spécialité', 'Diplôme', 'Libellé', 'Année', 'Organisme'])
     const remove = entry.getByRole('link', { name: 'Supprimer la référence' })
     assert.equal(await remove.getAttribute('href'), '#retirer')
@@ -756,8 +759,10 @@ test('loaded Chromium extension on intercepted I-Prof pages', async (t) => {
       }
       if (section === 'courrier') {
         assert.deepEqual(await page.locator('[data-bip-mailbar] a').allTextContents(), ['Reçus', 'Écrire', 'Envoyés', 'Archives'])
-        await page.locator('[name=codeThemeEnCours]').selectOption({ index: 1 })
+        // V4 lists the themes alphabetically and opens on Carrière.
         assert.equal(await page.locator('select').inputValue(), 'Carrière')
+        await page.locator('[name=codeThemeEnCours]').selectOption('Tous')
+        assert.equal(await page.locator('select').inputValue(), 'Tous')
       }
     }
   })
@@ -803,7 +808,7 @@ test('offline demo fits 320px and desktop sizes and never submits a form', async
   await page.goto(url)
   const sections = {
     '': ['accueil', 'aide', 'quitter'],
-    'dossier': ['dossier', 'carriere', 'affectation', 'anciennete', 'rapports', 'droits'],
+    'dossier': ['dossier', 'perso', 'carriere', 'affectation', 'anciennete', 'rapports', 'droits'],
     'courrier': ['courrier', 'envoyes', 'message', 'formation', 'ecrire', 'archives'],
     'perspectives': ['perspectives', 'promotions', 'autres-affectations', 'autres-parcours', 'cessation'],
     'cv': ['cv', 'diplomes', 'formations', 'activites', 'personnel', 'distinctions', 'edition', 'ajout-activite', 'ajout-distinction', 'ajout-formation', 'ajout-diplome', 'ajout-personnel'],

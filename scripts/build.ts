@@ -100,7 +100,7 @@ for (const path of globSync([
   'scripts/{build.ts,firefox.ts,README.mozilla.md}',
   'extension/*.{ts,html,json,scss}',
   'extension/icons/*.svg',
-  'demo/{demo.ts,demo.scss,fixture.ts,index.html,v4.json}'
+  'demo/{demo.ts,demo.scss,fixture.ts,index.html,iprof.css,v4.json}'
 ]).sort()) {
   sources[path.replaceAll('\\', '/')] = readFileSync(path)
 }
@@ -111,6 +111,8 @@ if (!channel) {
   const demo = readFileSync('demo/index.html', 'utf8')
     .replace('/* STYLE */', () => [
       `/*!\n${license}\n${fontLicense}\n*/`,
+      // I-Prof's own stylesheet, unchanged: the extension must cope with it.
+      readFileSync('demo/iprof.css', 'utf8'),
       compile('demo/demo.scss').css,
       new TextDecoder().decode(common['content.css'])
     ].join('\n'))
