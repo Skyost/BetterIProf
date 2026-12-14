@@ -153,35 +153,3 @@ svg {
 }
 
 form [role='status'] { font-size: var(--bip-text-xs); text-align: center; }
-
-.updates {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: center;
-  column-gap: .55rem;
-  border-top: 1px solid var(--bip-line);
-  padding: 1rem 1.2rem;
-
-  h2 { margin: 0; font-size: var(--bip-text-md); font-weight: 650; }
-  p { margin: 0; font-size: var(--bip-text-xs); }
-  [role='status'], a { grid-column: 1 / -1; }
-  [role='status']:not(:empty), a { margin-top: .55rem; }
-  a, button {
-    font: inherit;
-    font-size: var(--bip-text-sm);
-    font-weight: 650;
-    color: var(--bip-accent);
-    &:focus-visible { @include base.focus; }
-  }
-  a { justify-self: start; text-underline-offset: .2em; }
-  button {
-    padding: .6rem .8rem;
-    min-height: 2.5rem;
-    border: 1px solid transparent;
-    border-radius: var(--bip-radius);
-    background: var(--bip-wash);
-    cursor: pointer;
-    &:enabled:hover { border-color: currentColor; }
-    &:disabled { cursor: progress; }
-  }
-}

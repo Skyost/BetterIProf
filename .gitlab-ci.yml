@@ -14,7 +14,8 @@ verify:
     - unset WEB_EXT_API_KEY WEB_EXT_API_SECRET
     - npm ci --no-audit --no-fund
     - npm run check
-    - npx --yes web-ext@10.10.0 lint --source-dir dist/firefox --warnings-as-errors
+    - npx --yes web-ext@10.10.0 lint --source-dir dist/firefox --self-hosted --warnings-as-errors
+    - npx --yes web-ext@10.10.0 lint --source-dir dist/firefox-store --warnings-as-errors
   artifacts:
     expire_in: 1 week
     paths:

@@ -11,7 +11,7 @@ import { fixture } from '../demo/fixture.ts'
 import { isNewer } from '../extension/updates.ts'
 
 const normandie = 'https://bv.ac-normandie.fr/iprof/ServletIprof'
-const chromePath = resolve('dist/chrome')
+const targets = ['chrome', 'firefox', 'chrome-store', 'firefox-store']
 
 test('release versions are compared numerically, not alphabetically', () => {
   assert.ok(isNewer('1.10.0', '1.9.9'))
@@ -22,13 +22,21 @@ test('release versions are compared numerically, not alphabetically', () => {
 })
 
 test('each ZIP is loadable from its root and contains only the extension', () => {
-  for (const browser of ['chrome', 'firefox']) {
+  for (const browser of targets) {
     const archive = unzipSync(readFileSync(`dist/better-i-prof-${browser}.zip`))
     const manifest = JSON.parse(new TextDecoder().decode(archive['manifest.json']))
     assert.equal(manifest.manifest_version, 3)
     assert.deepEqual(manifest.permissions, ['storage'])
     assert.equal(manifest.host_permissions, undefined)
-    assert.equal(!!manifest.browser_specific_settings, browser === 'firefox')
+    assert.equal(!!manifest.browser_specific_settings, browser.startsWith('firefox'))
+    assert.equal(manifest.update_url, undefined)
+    assert.equal(manifest.browser_specific_settings?.gecko.update_url, browser === 'firefox'
+      ? 'https://forge.apps.education.fr/api/v4/projects/26044/releases/permalink/latest/downloads/updates.json'
+      : undefined)
+    const forge = !browser.endsWith('-store')
+    assert.equal(new TextDecoder().decode(archive['popup.html']).includes('Vérifier sur La Forge'), forge)
+    assert.equal(new TextDecoder().decode(archive['popup.js']).includes('forge.apps.education.fr'), forge)
+    assert.equal(new TextDecoder().decode(archive['popup.css']).includes('.updates'), forge)
     for (const script of manifest.content_scripts) {
       for (const url of script.matches) {
         assert.match(url, /^https:\/\/(?:\*\.ac-[a-z-]+\.fr|iprof\.adc\.education\.fr)\/iprof\/\*$/)
@@ -41,13 +49,13 @@ test('each ZIP is loadable from its root and contains only the extension', () =>
   }
 })
 
-test('both extensions and the offline demo include the project and font licenses', () => {
+test('all extensions and the offline demo include the project and font licenses', () => {
   const notices = {
     'LICENSE.txt': readFileSync('LICENSE'),
     'DM-Sans-LICENSE.txt': readFileSync('node_modules/@fontsource-variable/dm-sans/LICENSE')
   }
   const demo = readFileSync('dist/demo.html', 'utf8')
-  for (const browser of ['chrome', 'firefox']) {
+  for (const browser of targets) {
     const archive = unzipSync(readFileSync(`dist/better-i-prof-${browser}.zip`))
     for (const [name, notice] of Object.entries(notices)) {
       assert.ok(notice.equals(archive[name]!), `${browser}/${name}`)
@@ -71,14 +79,46 @@ async function assertFits(page: Page) {
   assert.ok(overflow <= 1, `Page overflows by ${overflow}px`)
 }
 
-test('loaded Chromium extension on intercepted I-Prof pages', async (t) => {
+async function loadExtension(target: string) {
+  const chromePath = resolve('dist', target)
   const context = await chromium.launchPersistentContext('', {
     channel: 'chromium',
     args: [`--disable-extensions-except=${chromePath}`, `--load-extension=${chromePath}`],
     headless: true
   })
-  t.after(() => context.close())
   context.setDefaultTimeout(5000)
+  // Chrome derives its unpacked ID from the absolute path.
+  const source = process.platform === 'win32' ? Buffer.from(chromePath, 'utf16le') : chromePath
+  const id = createHash('sha256').update(source).digest('hex').slice(0, 32)
+    .replace(/./g, digit => String.fromCharCode(97 + parseInt(digit, 16)))
+  return { context, popupUrl: `chrome-extension://${id}/popup.html` }
+}
+
+test('Store popup keeps settings without an update section or network requests', async (t) => {
+  const { context, popupUrl } = await loadExtension('chrome-store')
+  t.after(() => context.close())
+  const popup = await context.newPage()
+  const problems: string[] = []
+  popup.on('pageerror', error => problems.push(error.message))
+  await popup.route(/^https?:/, (route) => {
+    problems.push(route.request().url())
+    return route.abort()
+  })
+  await popup.goto(popupUrl)
+  await popup.locator('#enabled:enabled').waitFor()
+  assert.equal(await popup.locator('.updates, #check-updates, #release').count(), 0)
+  await audit(popup)
+  await popup.getByRole('switch').press('Space')
+  await popup.locator('fieldset:disabled').waitFor()
+  await popup.reload()
+  await popup.locator('#enabled:enabled').waitFor()
+  assert.equal(await popup.getByRole('switch').isChecked(), false)
+  assert.deepEqual(problems, [])
+})
+
+test('loaded Chromium extension on intercepted I-Prof pages', async (t) => {
+  const { context, popupUrl } = await loadExtension('chrome')
+  t.after(() => context.close())
   const page = await context.newPage()
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
@@ -92,10 +132,6 @@ test('loaded Chromium extension on intercepted I-Prof pages', async (t) => {
     body: `${doctype}<html lang="fr"><head><title>IProf V4</title>${head}</head><body>${html}</body></html>`
   }))
 
-  // Chrome derives its unpacked ID from the absolute path.
-  const source = process.platform === 'win32' ? Buffer.from(chromePath, 'utf16le') : chromePath
-  const id = createHash('sha256').update(source).digest('hex').slice(0, 32)
-    .replace(/./g, digit => String.fromCharCode(97 + parseInt(digit, 16)))
   const popup = await context.newPage()
   popup.on('pageerror', error => errors.push(error.message))
   const requests: string[] = []
@@ -108,7 +144,7 @@ test('loaded Chromium extension on intercepted I-Prof pages', async (t) => {
     }
     return route.fulfill({ status: httpStatus, headers: { 'Access-Control-Allow-Origin': '*' }, json: releases })
   })
-  await popup.goto(`chrome-extension://${id}/popup.html`)
+  await popup.goto(popupUrl)
   const toggle = popup.getByRole('switch', { name: 'Habillage moderne' })
   const dark = popup.getByRole('radio', { name: 'Sombre' })
   await popup.locator('#enabled:enabled').waitFor()

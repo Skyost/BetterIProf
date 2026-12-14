@@ -10,6 +10,8 @@
   },
   "scripts": {
     "build": "npm run typecheck && node scripts/build.ts",
+    "build:forge": "npm run build -- forge",
+    "build:store": "npm run build -- store",
     "dev": "node --watch --watch-path=extension --watch-path=demo --watch-path=scripts scripts/build.ts",
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --max-warnings=0",

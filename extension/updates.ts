@@ -1,4 +1,5 @@
 const forge = 'https://forge.apps.education.fr'
+export const forgeProject = `${forge}/api/v4/projects/26044`
 
 export function isNewer(version: string, installed: string) {
   const current = installed.split('.').map(Number)
@@ -12,7 +13,7 @@ export function isNewer(version: string, installed: string) {
 }
 
 export async function latestRelease() {
-  const response = await fetch(`${forge}/api/v4/projects/26044/releases?per_page=20`, {
+  const response = await fetch(`${forgeProject}/releases?per_page=20`, {
     credentials: 'omit',
     referrerPolicy: 'no-referrer',
     redirect: 'error',
