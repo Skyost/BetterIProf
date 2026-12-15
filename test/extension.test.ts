@@ -151,6 +151,40 @@ test('loaded Chromium extension on intercepted I-Prof pages', async (t) => {
   assert.ok(await toggle.isChecked())
   await audit(popup)
 
+  await t.test('an earlier save cannot undo a newer theme selection', async (t) => {
+    const settings = await context.newPage()
+    t.after(() => settings.close())
+    await settings.goto(popupUrl)
+    await settings.locator('#enabled:enabled').waitFor()
+    const finish = await settings.evaluateHandle(() => {
+      // Keep the second write pending while the first one returns the light theme.
+      let theme = 'system'
+      let resume!: () => void
+      const pending = new Promise<void>((resolve) => {
+        resume = resolve
+      })
+      Object.assign(chrome.storage.local, {
+        async set(change: { theme: string }) {
+          if (change.theme === 'dark') {
+            await pending
+          }
+          theme = change.theme
+        },
+        async get() {
+          return { enabled: true, theme }
+        }
+      })
+      document.querySelector<HTMLInputElement>('input[value="light"]')!.click()
+      document.querySelector<HTMLInputElement>('input[value="dark"]')!.click()
+      return resume
+    })
+    const selected = settings.getByRole('radio', { name: 'Sombre' })
+    assert.ok(await selected.isChecked())
+    await finish.evaluate(resume => resume())
+    await settings.locator('html[data-bip="dark"]').waitFor()
+    assert.ok(await selected.isChecked())
+  })
+
   await t.test('only a manual check queries La Forge and only a newer stable release gets a link', async () => {
     const installed = await popup.evaluate(() => chrome.runtime.getManifest().version)
     assert.equal(await popup.locator('#version').textContent(), installed)

@@ -16,12 +16,21 @@ function display({ enabled, theme }: Preferences) {
   status.textContent = enabled ? 'Appliqué automatiquement sur I-Prof.' : 'Retour en 2003. Les GIF vous saluent.'
 }
 
+// A second keystroke can change the selection while storage is still responding.
+let latestSave = 0
+
 async function save(change: Partial<Preferences>) {
+  const revision = ++latestSave
   try {
     await chrome.storage.local.set(change)
-    display(await readPreferences())
+    const preferences = await readPreferences()
+    if (revision === latestSave) {
+      display(preferences)
+    }
   } catch {
-    status.textContent = 'Enregistrement impossible. Rouvrez l’extension pour réessayer.'
+    if (revision === latestSave) {
+      status.textContent = 'Enregistrement impossible. Rouvrez l’extension pour réessayer.'
+    }
   }
 }
 
