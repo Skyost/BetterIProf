@@ -6,11 +6,12 @@
 
 **Peut mieux faire. Voilà qui est fait.**
 
-Une extension pour Chrome et Firefox qui offre à I-Prof le relooking qu’il attend depuis 2003.
+Une extension pour Chrome, Edge et Firefox qui offre à I-Prof le relooking qu’il attend depuis 2003.
 
 <p align="center">
-  <a href="https://chromewebstore.google.com/detail/better-i-prof/hjbmjnabhbfohoopnkldbpadenhjedoa"><img src="docs/install-chrome.svg" alt="Installer sur Chrome et dérivés depuis le Chrome Web Store" width="308"></a>
-  <a href="https://forge.apps.education.fr/hdelaunay/betteriprof/-/releases/permalink/latest/downloads/better-i-prof-firefox.xpi"><img src="docs/install-firefox.svg" alt="Installer sur Firefox avec le fichier XPI signé par Mozilla, hébergé sur La Forge" width="308"></a>
+  <a href="https://chromewebstore.google.com/detail/better-i-prof/hjbmjnabhbfohoopnkldbpadenhjedoa"><img src="docs/install-chrome.svg" alt="Installer sur Chrome et dérivés depuis le Chrome Web Store" width="230"></a>
+  <a href="https://microsoftedge.microsoft.com/addons/detail/better-iprof/ddkcihacmlognehlcccpipifapcojfkl"><img src="docs/install-edge.svg" alt="Installer sur Edge depuis Microsoft Edge Add-ons" width="230"></a>
+  <a href="https://forge.apps.education.fr/hdelaunay/betteriprof/-/releases/permalink/latest/downloads/better-i-prof-firefox.xpi"><img src="docs/install-firefox.svg" alt="Installer sur Firefox avec le fichier XPI signé par Mozilla, hébergé sur La Forge" width="230"></a>
 </p>
 
 [**Essayer la démo**](https://hdelaunay.forge.apps.education.fr/betteriprof/) · [Aide à l’installation](#%EF%B8%8F-installation) · [Signaler un problème](https://forge.apps.education.fr/hdelaunay/betteriprof/-/issues)
@@ -67,6 +68,7 @@ La [démo en ligne](https://hdelaunay.forge.apps.education.fr/betteriprof/) repr
 ### Depuis les magasins officiels
 
 - **Chrome et dérivés** — Vous pouvez installer l’extension depuis le [Chrome Web Store](https://chromewebstore.google.com/detail/better-i-prof/hjbmjnabhbfohoopnkldbpadenhjedoa).
+- **Microsoft Edge** — Installez l’extension depuis [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/better-iprof/ddkcihacmlognehlcccpipifapcojfkl).
 - **Firefox** — Le module sera bientôt publié sur [Firefox Add-ons](https://addons.mozilla.org/fr/firefox/addon/better-i-prof/). Pour le moment, il faut l’installer depuis La Forge (section suivante).
 
 > [!NOTE]
@@ -130,4 +132,4 @@ La démo compilée, `dist/demo.html`, fonctionne aussi hors ligne. Depuis `main`
 
 Better I-Prof est distribué sous [licence MIT](LICENSE). La police DM Sans conserve sa licence SIL Open Font License 1.1. Les deux licences accompagnent les extensions et la démo autonome.
 
-Les logos de Chrome et Firefox utilisés dans les boutons proviennent de [Browser Logos](https://github.com/alrra/browser-logos) et appartiennent à leurs propriétaires respectifs.
+Les logos de Chrome, Edge et Firefox utilisés dans les boutons proviennent de [Browser Logos](https://github.com/alrra/browser-logos) et appartiennent à leurs propriétaires respectifs.
