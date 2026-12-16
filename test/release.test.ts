@@ -19,7 +19,15 @@ const firefox = JSON.parse(readFileSync('dist/firefox/manifest.json', 'utf8')).b
 test('Mozilla sources include build instructions and the inputs for both variants', () => {
   const sources = unzipSync(readFileSync('dist/better-i-prof-sources.zip'))
   assert.match(new TextDecoder().decode(sources['README.md']), /npm ci\nnpm run build/)
-  for (const name of ['package-lock.json', 'scripts/build.ts', 'scripts/firefox.ts', 'extension/popup-forge.ts', 'extension/popup.ts']) {
+  for (const name of [
+    'package-lock.json',
+    'scripts/build.ts',
+    'scripts/firefox.ts',
+    'extension/manifest.json',
+    'extension/_locales/fr/messages.json',
+    'extension/popup-forge.ts',
+    'extension/popup.ts'
+  ]) {
     assert.ok(readFileSync(name).equals(sources[name]!))
   }
   for (const name of Object.keys(sources)) {

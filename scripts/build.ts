@@ -50,7 +50,9 @@ function stylesheet(entry: string) {
     assets[key].toString('base64')))
 }
 
+const messages = `_locales/${manifest.default_locale}/messages.json`
 const common: Record<string, Uint8Array> = {
+  [messages]: readFileSync(`extension/${messages}`),
   'content.js': await bundle('extension/content.ts'),
   'content.css': stylesheet('extension/content.scss'),
   'LICENSE.txt': strToU8(license),
@@ -99,6 +101,7 @@ for (const path of globSync([
   'tsconfig.json',
   'scripts/{build.ts,firefox.ts,README.mozilla.md}',
   'extension/*.{ts,html,json,scss}',
+  `extension/${messages}`,
   'extension/icons/*.svg',
   'demo/{demo.ts,demo.scss,fixture.ts,index.html,iprof.css,v4.json}'
 ]).sort()) {
