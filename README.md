@@ -11,16 +11,16 @@ Une extension pour Chrome, Edge et Firefox qui offre à I-Prof le relooking qu�
 <p align="center">
   <a href="https://chromewebstore.google.com/detail/better-i-prof/hjbmjnabhbfohoopnkldbpadenhjedoa"><img src="docs/install-chrome.svg" alt="Installer sur Chrome et dérivés depuis le Chrome Web Store" width="230"></a>
   <a href="https://microsoftedge.microsoft.com/addons/detail/better-iprof/ddkcihacmlognehlcccpipifapcojfkl"><img src="docs/install-edge.svg" alt="Installer sur Edge depuis Microsoft Edge Add-ons" width="230"></a>
-  <a href="https://forge.apps.education.fr/hdelaunay/betteriprof/-/releases/permalink/latest/downloads/better-i-prof-firefox.xpi"><img src="docs/install-firefox.svg" alt="Installer sur Firefox avec le fichier XPI signé par Mozilla, hébergé sur La Forge" width="230"></a>
+  <a href="https://forge.apps.education.fr/hdelaunay/better-iprof/-/releases/permalink/latest/downloads/better-i-prof-firefox.xpi"><img src="docs/install-firefox.svg" alt="Installer sur Firefox avec le fichier XPI signé par Mozilla, hébergé sur La Forge" width="230"></a>
 </p>
 
-[**Essayer la démo**](https://hdelaunay.forge.apps.education.fr/betteriprof/) · [Aide à l’installation](#%EF%B8%8F-installation) · [Signaler un problème](https://forge.apps.education.fr/hdelaunay/betteriprof/-/issues)
+[**Essayer la démo**](https://hdelaunay.forge.apps.education.fr/better-iprof/) · [Aide à l’installation](#%EF%B8%8F-installation) · [Signaler un problème](https://forge.apps.education.fr/hdelaunay/better-iprof/-/issues)
 
-[![Vérifications](https://forge.apps.education.fr/hdelaunay/betteriprof/badges/main/pipeline.svg)](https://forge.apps.education.fr/hdelaunay/betteriprof/-/pipelines)
+[![Vérifications](https://forge.apps.education.fr/hdelaunay/better-iprof/badges/main/pipeline.svg)](https://forge.apps.education.fr/hdelaunay/better-iprof/-/pipelines)
 
 </div>
 
-Le [dépôt principal sur La Forge des communs numériques éducatifs](https://forge.apps.education.fr/hdelaunay/betteriprof) accueille le code, les tickets et les contributions. [GitHub](https://github.com/Skyost/BetterIProf) héberge un miroir du code.
+Le [dépôt principal sur La Forge des communs numériques éducatifs](https://forge.apps.education.fr/hdelaunay/better-iprof) accueille le code, les tickets et les contributions. [GitHub](https://github.com/Skyost/BetterIProf) héberge un miroir du code.
 
 | Avant | Après |
 | :---: | :---: |
@@ -55,7 +55,7 @@ Le [dépôt principal sur La Forge des communs numériques éducatifs](https://f
 
 ## 🎮 Essayer sans compte
 
-La [démo en ligne](https://hdelaunay.forge.apps.education.fr/betteriprof/) reproduit I-Prof V4 avec des données fictives. Les formulaires n’envoient rien. Cliquez sur **Retour en 2003** pour comparer, puis faites un tour par [un message](https://hdelaunay.forge.apps.education.fr/betteriprof/#message), [le dossier](https://hdelaunay.forge.apps.education.fr/betteriprof/#dossier), [les diplômes](https://hdelaunay.forge.apps.education.fr/betteriprof/#diplomes) ou [l’aperçu du CV](https://hdelaunay.forge.apps.education.fr/betteriprof/#edition).
+La [démo en ligne](https://hdelaunay.forge.apps.education.fr/better-iprof/) reproduit I-Prof V4 avec des données fictives. Les formulaires n’envoient rien. Cliquez sur **Retour en 2003** pour comparer, puis faites un tour par [un message](https://hdelaunay.forge.apps.education.fr/better-iprof/#message), [le dossier](https://hdelaunay.forge.apps.education.fr/better-iprof/#dossier), [les diplômes](https://hdelaunay.forge.apps.education.fr/better-iprof/#diplomes) ou [l’aperçu du CV](https://hdelaunay.forge.apps.education.fr/better-iprof/#edition).
 
 <p align="center">
   <img src="docs/after-courrier.png" alt="Boîte de réception sur mobile" width="260">
@@ -67,7 +67,7 @@ La [démo en ligne](https://hdelaunay.forge.apps.education.fr/betteriprof/) repr
 
 ### Depuis les magasins officiels
 
-- **Chrome et dérivés** — Vous pouvez installer l’extension depuis le [Chrome Web Store](https://chromewebstore.google.com/detail/better-i-prof/hjbmjnabhbfohoopnkldbpadenhjedoa).
+- **Chrome, Brave et autres navigateurs compatibles** — Installez l’extension depuis le [Chrome Web Store](https://chromewebstore.google.com/detail/better-i-prof/hjbmjnabhbfohoopnkldbpadenhjedoa).
 - **Microsoft Edge** — Installez l’extension depuis [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/better-iprof/ddkcihacmlognehlcccpipifapcojfkl).
 - **Firefox** — Le module sera bientôt publié sur [Firefox Add-ons](https://addons.mozilla.org/fr/firefox/addon/better-i-prof/). Pour le moment, il faut l’installer depuis La Forge (section suivante).
 
@@ -78,17 +78,17 @@ La [démo en ligne](https://hdelaunay.forge.apps.education.fr/betteriprof/) repr
 
 Pour installer les versions compilées sur La Forge, suivez les étapes correspondant à votre navigateur.
 
-- **Chrome** et dérivés — Téléchargez et décompressez [`better-i-prof-chrome.zip`](https://forge.apps.education.fr/hdelaunay/betteriprof/-/releases/permalink/latest/downloads/better-i-prof-chrome.zip). Dans `chrome://extensions` (ou Menu ≡ > Extensions > Gérer les extensions), activez le **mode développeur**, cliquez sur **Charger l’extension non empaquetée** et choisissez le dossier ([aide](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world#load-unpacked)).
-- **Firefox** — Téléchargez [`better-i-prof-firefox.xpi`](https://forge.apps.education.fr/hdelaunay/betteriprof/-/releases/permalink/latest/downloads/better-i-prof-firefox.xpi). Dans `about:addons` (ou Menu ≡ > Extensions et thèmes), cliquez sur l’icône en forme de roue dentée en haut à droite et sélectionnez **Installer un module depuis un fichier** et choisissez le fichier XPI.
+- **Chrome** et dérivés — Téléchargez et décompressez [`better-i-prof-chrome.zip`](https://forge.apps.education.fr/hdelaunay/better-iprof/-/releases/permalink/latest/downloads/better-i-prof-chrome.zip). Dans `chrome://extensions` (ou Menu ≡ > Extensions > Gérer les extensions), activez le **mode développeur**, cliquez sur **Charger l’extension non empaquetée** et choisissez le dossier ([aide](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world#load-unpacked)).
+- **Firefox** — Téléchargez [`better-i-prof-firefox.xpi`](https://forge.apps.education.fr/hdelaunay/better-iprof/-/releases/permalink/latest/downloads/better-i-prof-firefox.xpi). Dans `about:addons` (ou Menu ≡ > Extensions et thèmes), cliquez sur l’icône en forme de roue dentée en haut à droite et sélectionnez **Installer un module depuis un fichier** et choisissez le fichier XPI.
 
-Les [versions stables de La Forge](https://forge.apps.education.fr/hdelaunay/betteriprof/-/releases) proposent un bouton **Vérifier sur La Forge** pour les mises à jour. Le XPI Firefox signé reçoit aussi les mises à jour automatiquement.
+Les [versions stables de La Forge](https://forge.apps.education.fr/hdelaunay/better-iprof/-/releases) proposent un bouton **Vérifier sur La Forge** pour les mises à jour. Le XPI Firefox signé reçoit aussi les mises à jour automatiquement.
 
 > [!WARNING]
 > Si vous passez d’une variante "La Forge" à une variante "Magasin d’applications", veillez à ce que les deux ne s’exécutent pas en même temps.
 
 ### Versions en développement
 
-Pour essayer les derniers changements de la branche `main`, téléchargez les archives de test [Chrome](https://hdelaunay.forge.apps.education.fr/betteriprof/better-i-prof-chrome.zip) ou [Firefox](https://hdelaunay.forge.apps.education.fr/betteriprof/better-i-prof-firefox.zip). Ces archives sont mises à jour après chaque compilation réussie. Vous pouvez ensuite les installer manuellement en suivant les étapes de la section précédente.
+Pour essayer les derniers changements de la branche `main`, téléchargez les archives de test [Chrome](https://hdelaunay.forge.apps.education.fr/better-iprof/better-i-prof-chrome.zip) ou [Firefox](https://hdelaunay.forge.apps.education.fr/better-iprof/better-i-prof-firefox.zip). Ces archives sont mises à jour après chaque compilation réussie. Vous pouvez ensuite les installer manuellement en suivant les étapes de la section précédente.
 
 ## 🔒 Vie privée et limites
 
@@ -98,7 +98,7 @@ Pour essayer les derniers changements de la branche `main`, téléchargez les ar
 - **Périmètre restreint** : les chemins HTTPS `/iprof/*` des domaines académiques listés dans [le manifeste](extension/manifest.json). Les pages de connexion sont ignorées, et les applications ouvertes depuis I-Prof (SIAM, etc.) gardent leur apparence.
 - **Testé** sur la démo et sur des pages réelles de l’académie de Normandie, dans Chromium et Firefox. Les autres académies et certaines démarches en session authentifiée restent à vérifier.
 
-Une rubrique s’affiche mal ? Désactivez **Habillage moderne** et [ouvrez un ticket](https://forge.apps.education.fr/hdelaunay/betteriprof/-/issues) en précisant la rubrique et le navigateur. N’y joignez ni informations personnelles, ni messages, ni adresse contenant des paramètres de session.
+Une rubrique s’affiche mal ? Désactivez **Habillage moderne** et [ouvrez un ticket](https://forge.apps.education.fr/hdelaunay/better-iprof/-/issues) en précisant la rubrique et le navigateur. N’y joignez ni informations personnelles, ni messages, ni adresse contenant des paramètres de session.
 
 ## 🛠️ Développer
 

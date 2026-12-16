@@ -211,7 +211,7 @@ test('loaded Chromium extension on intercepted I-Prof pages', async (t) => {
     assert.equal(await verify(), 'La version 999.0.0 est disponible.')
     assert.deepEqual(requests, ['https://forge.apps.education.fr/api/v4/projects/26044/releases?per_page=20'])
     assert.ok(await link.isVisible())
-    assert.equal(await link.getAttribute('href'), 'https://forge.apps.education.fr/hdelaunay/betteriprof/-/releases/v999.0.0')
+    assert.equal(await link.getAttribute('href'), 'https://forge.apps.education.fr/hdelaunay/better-iprof/-/releases/v999.0.0')
     await audit(popup)
     releases = [{ tag_name: 'v999.0.0-rc.1' }, { tag_name: 'v999.0.0', upcoming_release: true }, { tag_name: installed }]
     assert.equal(await verify(), 'Better I-Prof est à jour.')

@@ -31,4 +31,4 @@ Si vous installez Better I-Prof depuis **La Forge**, le bouton **Vérifier sur L
 
 ## Contact
 
-Pour toute question, vous pouvez contacter le développeur depuis le [dépôt officiel de Better I-Prof](https://forge.apps.education.fr/hdelaunay/betteriprof). Ne publiez aucune donnée personnelle dans les tickets publics.
+Pour toute question, vous pouvez contacter le développeur depuis le [dépôt officiel de Better I-Prof](https://forge.apps.education.fr/hdelaunay/better-iprof). Ne publiez aucune donnée personnelle dans les tickets publics.

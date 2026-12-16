@@ -33,7 +33,7 @@ export async function latestRelease() {
     if (typeof tag === 'string' && /^v?\d+\.\d+\.\d+$/.test(tag) && !release.upcoming_release) {
       return {
         version: tag.replace(/^v/, ''),
-        url: `${forge}/hdelaunay/betteriprof/-/releases/${tag}`
+        url: `${forge}/hdelaunay/better-iprof/-/releases/${tag}`
       }
     }
   }
