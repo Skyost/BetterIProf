@@ -23,7 +23,7 @@ Le [dépôt principal sur La Forge des communs numériques éducatifs](https://f
 
 | Avant | Après |
 | :---: | :---: |
-| ![I-Prof d’origine : boutons dégradés, fond #6666FF et police Times](screenshots/before.png) | ![Le même accueil avec Better I-Prof : cartes, illustration et typographie moderne](screenshots/after.png) |
+| ![I-Prof d’origine : boutons dégradés, fond #6666FF et police Times](docs/before.png) | ![Le même accueil avec Better I-Prof : cartes, illustration et typographie moderne](docs/after.png) |
 
 <sub>Captures de la démo, avec des données fictives.</sub>
 
@@ -57,9 +57,9 @@ Le [dépôt principal sur La Forge des communs numériques éducatifs](https://f
 La [démo en ligne](https://hdelaunay.forge.apps.education.fr/betteriprof/) reproduit I-Prof V4 avec des données fictives. Les formulaires n’envoient rien. Cliquez sur **Retour en 2003** pour comparer, puis faites un tour par [un message](https://hdelaunay.forge.apps.education.fr/betteriprof/#message), [le dossier](https://hdelaunay.forge.apps.education.fr/betteriprof/#dossier), [les diplômes](https://hdelaunay.forge.apps.education.fr/betteriprof/#diplomes) ou [l’aperçu du CV](https://hdelaunay.forge.apps.education.fr/betteriprof/#edition).
 
 <p align="center">
-  <img src="screenshots/after-courrier.png" alt="Boîte de réception sur mobile" width="260">
+  <img src="docs/after-courrier.png" alt="Boîte de réception sur mobile" width="260">
   &nbsp;
-  <img src="screenshots/after-dossier.png" alt="Onglets du dossier dépliés sur mobile" width="260">
+  <img src="docs/after-dossier.png" alt="Onglets du dossier dépliés sur mobile" width="260">
 </p>
 
 ## ⚙️ Installation
