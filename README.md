@@ -8,9 +8,14 @@
 
 Une extension pour Chrome et Firefox qui offre à I-Prof le relooking qu’il attend depuis 2003.
 
-[![Vérifications](https://forge.apps.education.fr/hdelaunay/betteriprof/badges/main/pipeline.svg)](https://forge.apps.education.fr/hdelaunay/betteriprof/-/pipelines)
+<p align="center">
+  <a href="https://chromewebstore.google.com/detail/better-i-prof/hjbmjnabhbfohoopnkldbpadenhjedoa"><img src="docs/install-chrome.svg" alt="Installer sur Chrome, Edge ou Brave depuis le Chrome Web Store" width="308"></a>
+  <a href="https://forge.apps.education.fr/hdelaunay/betteriprof/-/releases/permalink/latest/downloads/better-i-prof-firefox.xpi"><img src="docs/install-firefox.svg" alt="Installer sur Firefox avec le fichier XPI signé par Mozilla, hébergé sur La Forge" width="308"></a>
+</p>
 
-[**Essayer la démo**](https://hdelaunay.forge.apps.education.fr/betteriprof/) · [**Télécharger**](#%EF%B8%8F-installation) · [Signaler un problème](https://forge.apps.education.fr/hdelaunay/betteriprof/-/issues)
+[**Essayer la démo**](https://hdelaunay.forge.apps.education.fr/betteriprof/) · [Aide à l’installation](#%EF%B8%8F-installation) · [Signaler un problème](https://forge.apps.education.fr/hdelaunay/betteriprof/-/issues)
+
+[![Vérifications](https://forge.apps.education.fr/hdelaunay/betteriprof/badges/main/pipeline.svg)](https://forge.apps.education.fr/hdelaunay/betteriprof/-/pipelines)
 
 </div>
 
@@ -59,14 +64,21 @@ La [démo en ligne](https://hdelaunay.forge.apps.education.fr/betteriprof/) repr
 
 ## ⚙️ Installation
 
-### Versions stables
+- **Chrome, Edge et Brave** — Le bouton **Installer sur Chrome** ouvre la fiche de Better I-Prof sur le Chrome Web Store. Suivez les instructions du navigateur pour ajouter l’extension.
+- **Firefox** — En attendant la publication sur [Firefox Add-ons](https://addons.mozilla.org/fr/firefox/addon/better-i-prof/), le bouton **Installer sur Firefox** télécharge le fichier XPI signé par Mozilla depuis La Forge. Si Firefox enregistre le fichier, ouvrez `about:addons`, cliquez sur la roue dentée et choisissez **Installer un module depuis un fichier…**.
 
-Les [versions stables](https://forge.apps.education.fr/hdelaunay/betteriprof/-/releases) sont publiées sur La Forge.
+Ouvrez I-Prof depuis votre portail académique. Si la page était déjà ouverte, terminez vos saisies puis rechargez-la.
 
-- **Chrome** : décompressez `better-i-prof-chrome.zip`. Dans `chrome://extensions`, activez le **mode développeur**, cliquez sur **Charger l’extension non empaquetée** et choisissez le dossier ([aide](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world#load-unpacked)).
-- **Firefox** : ouvrez `better-i-prof-firefox.xpi` s’il est proposé avec la version. Sinon, chargez `better-i-prof-firefox.zip` depuis `about:debugging#/runtime/this-firefox` avec **Charger un module complémentaire temporaire** ([aide](https://extensionworkshop.com/documentation/develop/temporary-installation-in-firefox/)). Ce chargement temporaire prend fin au redémarrage du navigateur.
+L’habillage est actif par défaut. Pour le régler, ouvrez le menu **Extensions** (la pièce de puzzle à côté de la barre d’adresse) et sélectionnez **Better I-Prof**. Vous pouvez laisser l’icône dans ce menu ou l’épingler à la barre d’outils. Si l’extension signale qu’elle n’a pas accès à I-Prof, cliquez sur **Autoriser sur I-Prof**.
 
-Ouvrez ensuite I-Prof comme d’habitude depuis votre portail académique. Si la page était déjà ouverte, terminez vos saisies puis rechargez-la. Si le menu de l’extension signale qu’elle n’a pas accès à I-Prof, cliquez sur **Autoriser sur I-Prof**.
+### Versions de La Forge
+
+Les [versions stables de La Forge](https://forge.apps.education.fr/hdelaunay/betteriprof/-/releases) proposent un bouton **Vérifier sur La Forge**. Le XPI Firefox signé reçoit aussi les mises à jour automatiquement. Si vous passez ensuite à la version de Firefox Add-ons, désactivez d’abord la version de La Forge pour éviter que les deux extensions s’exécutent en même temps.
+
+Pour installer les archives ZIP manuellement, suivez les étapes correspondant à votre navigateur.
+
+- **Chrome** — Décompressez `better-i-prof-chrome.zip`. Dans `chrome://extensions`, activez le **mode développeur**, cliquez sur **Charger l’extension non empaquetée** et choisissez le dossier ([aide](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world#load-unpacked)).
+- **Firefox** — Chargez `better-i-prof-firefox.zip` depuis `about:debugging#/runtime/this-firefox` avec **Charger un module complémentaire temporaire** ([aide](https://extensionworkshop.com/documentation/develop/temporary-installation-in-firefox/)). Ce chargement temporaire prend fin au redémarrage du navigateur.
 
 ### Versions en développement
 
@@ -113,3 +125,5 @@ La démo compilée, `dist/demo.html`, fonctionne aussi hors ligne. Depuis `main`
 ## 📃 Licence
 
 Better I-Prof est distribué sous [licence MIT](LICENSE). La police DM Sans conserve sa licence SIL Open Font License 1.1. Les deux licences accompagnent les extensions et la démo autonome.
+
+Les logos de Chrome et Firefox utilisés dans les boutons proviennent de [Browser Logos](https://github.com/alrra/browser-logos) et appartiennent à leurs propriétaires respectifs.
