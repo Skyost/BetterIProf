@@ -26,6 +26,8 @@ test('each ZIP is loadable from its root and contains only the extension', () =>
     const archive = unzipSync(readFileSync(`dist/better-i-prof-${browser}.zip`))
     const manifest = JSON.parse(new TextDecoder().decode(archive['manifest.json']))
     assert.equal(manifest.manifest_version, 3)
+    assert.equal(manifest.action.default_popup, 'popup.html')
+    assert.equal(manifest.action.default_area, browser.startsWith('firefox') ? 'menupanel' : undefined)
     assert.deepEqual(manifest.permissions, ['storage'])
     assert.equal(manifest.host_permissions, undefined)
     assert.equal(!!manifest.browser_specific_settings, browser.startsWith('firefox'))

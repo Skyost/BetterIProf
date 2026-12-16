@@ -1,3 +1,4 @@
+import manifest from '../extension/manifest.json' with { type: 'json' }
 import { forgeProject } from '../extension/updates.ts'
 
 // Keep both IDs stable so Mozilla can sign the same version on both channels.
@@ -10,6 +11,7 @@ export const updateUrl = `${forgeProject}/releases/permalink/latest/downloads/up
 
 export function firefoxSettings(channel: keyof typeof ids) {
   return {
+    action: { ...manifest.action, default_area: 'menupanel' },
     browser_specific_settings: {
       gecko_android: { strict_min_version: '142.0' },
       gecko: {
