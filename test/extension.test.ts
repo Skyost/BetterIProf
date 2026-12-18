@@ -583,7 +583,7 @@ test('loaded Chromium extension on intercepted I-Prof pages', async (t) => {
     await message.waitFor()
     assert.equal(await page.locator('.bip-banner').count(), 0)
     assert.equal(await message.getByRole('link', { name: 'Retour à la liste' }).getAttribute('href'), '#courrier')
-    assert.equal(await message.getByRole('link', { name: 'Répondre' }).getAttribute('href'), '#ecrire')
+    assert.equal(await message.getByRole('link', { name: 'Répondre' }).getAttribute('href'), '#repondre')
     assert.ok(await message.locator('pre').isVisible())
     assert.ok(await message.locator('pre + font').isHidden())
   })
@@ -692,6 +692,65 @@ test('loaded Chromium extension on intercepted I-Prof pages', async (t) => {
     await archives.waitFor()
   })
 
+  await t.test('replies keep drafts and archived messages keep all four navigation actions', async (t) => {
+    const viewport = page.viewportSize()!
+    t.after(() => page.setViewportSize(viewport))
+    html = fixture('repondre')
+    await page.goto(normandie)
+    const reply = page.locator('[data-bip-compose]')
+    await reply.waitFor()
+    assert.equal(await page.locator('[data-bip-mailbar]').count(), 0)
+    assert.equal(await reply.locator('.sousMenuCourrier b').last().innerText(), 'Carrière')
+    assert.match(await reply.locator('.infoMessages').first().innerText(), /En réponse au message du.*12\/06\/2026/)
+    assert.match(await reply.locator('.infoMessages').last().innerText(), /Affectation pour la rentrée/)
+    assert.match(await reply.getByLabel('Objet').inputValue(), /^RE/)
+    assert.ok(await reply.getByLabel('Pièce jointe').isVisible())
+    assert.ok(await reply.locator('pre').isVisible())
+    assert.deepEqual(await reply.locator('.bip-button').allInnerTexts(), ['Envoyer', 'Annuler'])
+    await reply.getByLabel('Message').fill('Brouillon')
+    await toggle.click()
+    await reply.waitFor({ state: 'detached' })
+    assert.equal(await page.locator('[name=corps]').getAttribute('aria-label'), null)
+    await toggle.click()
+    await reply.waitFor()
+    assert.equal(await reply.getByLabel('Message').inputValue(), 'Brouillon')
+
+    // The leaked HTML in some V4 replies is only redundant if it matches the quotation.
+    html = fixture('repondre-formation')
+    await page.goto(normandie)
+    await reply.waitFor()
+    const copies = page.getByText('La réunion de préparation', { exact: false })
+    assert.equal(await copies.count(), 2)
+    assert.ok(await copies.first().isHidden())
+    assert.ok(await copies.last().isVisible())
+    await toggle.click()
+    await reply.waitFor({ state: 'detached' })
+    assert.ok(await copies.first().isVisible())
+    await toggle.click()
+    await reply.waitFor()
+    html = fixture('repondre-formation').replace('La réunion de préparation', 'Un autre texte')
+    await page.goto(normandie)
+    await reply.waitFor()
+    assert.ok(await page.getByText('Un autre texte', { exact: false }).isVisible())
+
+    html = fixture('archive-affectation')
+    await page.goto(normandie)
+    const detail = page.locator('[data-bip-archive-detail]')
+    await detail.waitFor()
+    assert.equal(await detail.getByRole('link', { name: 'Retour aux archives' }).getAttribute('href'), '#archives')
+    assert.deepEqual(await detail.locator('.bip-button.bip-secondary').allInnerTexts(), ['Retour aux archives', 'Précédent', 'Imprimer', 'Suivant'])
+    for (const width of [1280, 320]) {
+      await page.setViewportSize({ width, height: 900 })
+      await assertFits(page)
+      assert.ok(await detail.evaluate(el => el.scrollWidth <= el.clientWidth + 1))
+    }
+    await toggle.click()
+    await detail.waitFor({ state: 'detached' })
+    assert.ok(await page.locator('img[src$="/suivant.gif"]').isVisible())
+    await toggle.click()
+    await detail.waitFor()
+  })
+
   await t.test('CV diplomas fill the preview even with the three-column V4 legend', async (t) => {
     const viewport = page.viewportSize()!
     t.after(() => page.setViewportSize(viewport))
@@ -784,26 +843,42 @@ test('loaded Chromium extension on intercepted I-Prof pages', async (t) => {
         assert.ok(page.url().endsWith('#carriere'))
       }
       if (section === 'services') {
-        assert.equal(await page.locator('[data-bip-service]').count(), 2)
+        assert.equal(await page.locator('[data-bip-service]').count(), 9)
+        assert.deepEqual(await page.locator('.bip-service-title').allTextContents(), [
+          'Mutations',
+          'Mouvement spécifique',
+          'Promotion de grade',
+          'Promotion de corps',
+          'Rendez-vous de carrière',
+          'Affectations en outre-mer',
+          'Concours',
+          'Formation continue',
+          'Détachement'
+        ])
         // V4's spacer rows between services must not widen the gap between cards.
         const gaps = await page.locator('table:has(> tbody > [data-bip-service]) > tbody').evaluate((body) => {
           const boxes = Array.from(body.children).filter(row => row.getClientRects().length).map(row => row.getBoundingClientRect())
           return boxes.slice(1).map((box, index) => box.top - boxes[index]!.bottom)
         })
-        assert.equal(gaps.length, 2)
+        assert.equal(gaps.length, 10)
         assert.ok(gaps.every(gap => gap < 20), 'cards stay close')
         // A follow-up row without an arrow continues the card above it.
         const [card, more] = await page.locator('[data-bip-service]:has(+ [data-bip-service-more]), [data-bip-service-more]').evaluateAll(rows => rows.map(row => row.getBoundingClientRect()))
         assert.ok(card && more && Math.abs(more.top - card.bottom) < 1 && Math.abs(more.left - card.left) < 1 && Math.abs(more.width - card.width) < 1, 'one card')
-        const [title, link] = await page.locator('.bip-service-title, [data-bip-service-more] a').evaluateAll(nodes => nodes.slice(0, 2).map(node => node.getBoundingClientRect().left))
+        const [title, link] = await page.locator('[data-bip-service]:has(+ [data-bip-service-more]) .bip-service-title, [data-bip-service-more] a').evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().left))
         assert.ok(title !== undefined && link !== undefined && Math.abs(title - link) < 2, 'text aligned')
         assert.ok(await page.getByRole('heading', { name: 'Mutations' }).isVisible())
         assert.equal(await page.getByRole('link', { name: 'SIAM' }).getAttribute('href'), '#siam')
-        await page.locator('select').selectOption({ index: 1 })
-        assert.equal(await page.locator('select').inputValue(), 'Classe exceptionnelle')
+        assert.equal(await page.locator('[data-bip-service-more] a').getAttribute('href'), '#guide-rendez-vous')
       }
       if (section === 'courrier') {
         assert.deepEqual(await page.locator('[data-bip-mailbar] a').allTextContents(), ['Reçus', 'Écrire', 'Envoyés', 'Archives'])
+        const subject = page.locator('a[href="#message"]')
+        const underline = () => subject.evaluate(link => getComputedStyle(link).textDecorationLine)
+        await page.locator('[data-bip-mailbar] a[aria-current]').hover()
+        assert.equal(await underline(), 'none')
+        await subject.hover()
+        assert.equal(await underline(), 'underline')
         // V4 lists the themes alphabetically and opens on Carrière.
         assert.equal(await page.locator('select').inputValue(), 'Carrière')
         await page.locator('[name=codeThemeEnCours]').selectOption('Tous')
@@ -851,25 +926,36 @@ test('offline demo fits 320px and desktop sizes and never submits a form', async
   })
   const url = pathToFileURL(resolve('dist/demo.html')).href
   await page.goto(url)
+  const messages = ['message', 'formation', 'adresse', 'promotion', 'echelon', 'rappel-cv']
+  const replies = ['repondre', ...messages.slice(1).map(id => 'repondre-' + id)]
   const sections = {
     '': ['accueil', 'aide', 'quitter'],
-    'dossier': ['dossier', 'perso', 'carriere', 'affectation', 'anciennete', 'rapports', 'droits'],
-    'courrier': ['courrier', 'envoyes', 'message', 'formation', 'ecrire', 'archives'],
+    'dossier': ['dossier', 'perso', 'carriere', 'positions', 'modalites', 'notation', 'affectation', 'anciennete', 'rapports', 'historiques', 'droits'],
+    'courrier': ['courrier', 'envoyes', ...messages, 'ecrire', ...replies, 'archives', 'archive-affectation', 'archive-formation'],
     'perspectives': ['perspectives', 'promotions', 'autres-affectations', 'autres-parcours', 'cessation'],
     'cv': ['cv', 'diplomes', 'formations', 'activites', 'personnel', 'distinctions', 'edition', 'ajout-activite', 'ajout-distinction', 'ajout-formation', 'ajout-diplome', 'ajout-personnel'],
-    'services': ['services', 'siam'],
+    'services': ['services', 'siam', 'mouvement-specifique', 'siae', 'guide-rendez-vous', 'siat2', 'concours', 'siad'],
     'guides': ['guides']
   }
   // Follow the demo's own links, including secondary tabs and form editors.
   const titles = new Map(Object.entries({
     'accueil': 'Accueil',
+    'quitter': 'Fin de la démonstration',
     'courrier': 'Messages reçus',
     'envoyes': 'Messages envoyés',
     'message': 'Lecture d’un message',
     'formation': 'Lecture d’un message',
     'ecrire': 'Écrire un message',
+    'repondre': 'Répondre à un message',
+    'repondre-formation': 'Répondre à un message',
+    'archive-affectation': 'Message archivé',
+    'archive-formation': 'Message archivé',
     'archives': 'Archives du courrier',
     'dossier': 'Synthèse',
+    'positions': 'Positions et congés',
+    'modalites': 'Modalités de service',
+    'notation': 'Notation',
+    'historiques': 'Anciens rapports d’inspection',
     'promotions': 'Promotions',
     'autres-parcours': 'Autres parcours',
     'edition': 'Éditer votre CV',
@@ -879,6 +965,7 @@ test('offline demo fits 320px and desktop sizes and never submits a form', async
   }))
   const routes = new Set(['accueil'])
   const actions = new Set(['valider', 'retirer', 'imprimer'])
+  const subjects = new Map<string, string>()
   for (const width of [320, 640, 860, 1280]) {
     await page.setViewportSize({ width, height: 900 })
     for (const route of routes) {
@@ -916,7 +1003,25 @@ test('offline demo fits 320px and desktop sizes and never submits a form', async
       assert.equal(layout.titles, 1, context)
       assert.equal(layout.home, route === 'accueil', context)
       assert.equal(layout.section, Object.entries(sections).find(([, pages]) => pages.includes(route))?.[0], context)
-      assert.equal(layout.message, route === 'message' || route === 'formation', context)
+      assert.equal(layout.message, messages.includes(route), context)
+      if (route === 'courrier') {
+        const links = await page.locator('tr[data-theme] a').evaluateAll(nodes =>
+          nodes.map(node => [node.getAttribute('href')!.slice(1), node.textContent] as const))
+        for (const [id, subject] of links) {
+          subjects.set(id, subject)
+        }
+        assert.equal(subjects.size, links.length)
+        if (width === 320) {
+          const [write, archive] = await page.locator('[data-bip-mailbar] a:is([href="#ecrire"], [href="#archives"])')
+            .evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().right))
+          assert.ok(write && archive && Math.abs(write - archive) < 1, 'aligned mail actions')
+        }
+      } else if (messages.includes(route)) {
+        assert.ok((await page.locator('[data-bip-message]').textContent())!.includes(subjects.get(route)!), context)
+      } else if (replies.includes(route)) {
+        const subject = subjects.get(messages[replies.indexOf(route)]!)!
+        assert.equal(await page.locator('[name=sujet]').inputValue(), 'RE : ' + subject, context)
+      }
       for (const target of layout.links) {
         if (target && !actions.has(target)) {
           routes.add(target)
@@ -928,5 +1033,17 @@ test('offline demo fits 320px and desktop sizes and never submits a form', async
   await page.getByRole('button', { name: 'Accueil I-Prof' }).click()
   await page.getByRole('link', { name: 'Valider' }).click()
   assert.match(await page.locator('output').innerText(), /aucune donnée envoyée/)
+  for (const width of [320, 1280]) {
+    await page.setViewportSize({ width, height: 800 })
+    await page.locator('#email').fill('essai')
+    await page.getByRole('link', { name: 'Quitter' }).click()
+    await page.getByRole('heading', { name: 'Fin de la démonstration' }).waitFor()
+    const restart = page.getByRole('link', { name: 'Recommencer' })
+    const box = await restart.boundingBox()
+    assert.ok(box && box.x >= 0 && box.x + box.width <= width && box.height >= 42)
+    await restart.press('Enter')
+    await page.locator('[data-bip-dashboard]').waitFor()
+    assert.equal(await page.locator('#email').inputValue(), 'camille.martin')
+  }
   assert.deepEqual(requests, [])
 })

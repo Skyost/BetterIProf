@@ -18,11 +18,9 @@ function svg(width: number, height: number, content: string) {
 
 const images: Record<string, string> = {
   ...graphics,
+  'g_retour_l.jpg': graphics['g_retour_l.gif'],
   's_guides_on.jpg': graphics['s_guides_of.jpg'],
   'o_perspectives_cessation_a.gif': graphics['o_perspectives_cessation_i.gif'],
-  'e_annuler.gif': graphics['b_annuler_of.gif'],
-  'e_envoyer.gif': svg(93, 30, `<rect x="1" y="2" width="91" height="26" rx="12" fill="#333399" stroke="#9999ff"/>
-    <text x="46" y="20" text-anchor="middle" fill="white" font-family="Arial" font-size="13">Envoyer</text>`),
   'loupe2.gif': svg(15, 15, '<path d="M9 9l5 5" stroke="navy" stroke-width="3"/><circle cx="6" cy="6" r="5" stroke="navy" fill="#ccf"/>'),
   'trombone.gif': svg(15, 15, '<path d="M5 8l5-5q3-1 2 2l-7 7q-5 2-3-3l8-8" stroke="#555" fill="none"/>'),
   'tri_asc_on.gif': svg(12, 12, '<path fill="navy" d="M1 10L6 2l5 8Z"/>'),
@@ -38,6 +36,14 @@ function source(file: string) {
   return `${data}#/${file}`
 }
 
+// V4 uses separate artwork for the hover state, including the little
+// turquoise ball. Keep the original src for the extension's image matching.
+export function rollover(src: string) {
+  const file = src.slice(src.lastIndexOf('/') + 1)
+  const hover = file.replace(/_of\./i, '_ov.').replace(/_i\.gif$/i, '_s.gif')
+  return hover !== file && images[hover.toLowerCase()] ? source(hover) : undefined
+}
+
 function picture(label: string, file: string, alt = label) {
   return `<img alt="${alt}" src="${source(file)}" border="0">`
 }
@@ -48,21 +54,198 @@ function mailbar(actions: string) {
     </td><td nowrap valign="top"><img alt="" width="30" height="36" src="${source('o_bord_droit.jpg')}"></td>`
 }
 
-function mailDetail(date: string, subject: string, sender: string, paragraphs: string[]) {
+const inboxMessages = [{
+  id: 'message',
+  date: '12/06/2026 09:14',
+  subject: 'Affectation pour la rentrée 2026',
+  sender: 'Division des personnels enseignants',
+  paragraphs: [
+    '<span style="color: red; font-weight: bold;">ATTENTION : ce message concerne exclusivement les personnels titulaires.</span>',
+    'Madame,',
+    'Votre affectation pour la rentrée 2026 est désormais consultable dans l’onglet <b>Affectations</b> de votre dossier.',
+    'Bien cordialement,',
+    'La division des personnels enseignants'
+  ]
+}, {
+  id: 'formation',
+  date: '04/06/2026 16:02',
+  subject: 'Réunion de préparation de la rentrée',
+  sender: 'Secrétariat du Collège des Alizés',
+  paragraphs: [
+    'Madame,',
+    'La réunion de préparation de la rentrée aura lieu mercredi après-midi en salle des professeurs.',
+    'Le secrétariat'
+  ]
+}, {
+  id: 'adresse',
+  date: '02/10/2025 08:47',
+  subject: 'RE : Changement d’adresse',
+  sender: 'Votre gestionnaire',
+  paragraphs: ['Madame,', 'Votre nouvelle adresse figure désormais dans votre dossier administratif.']
+}, {
+  id: 'promotion',
+  date: '18/03/2025 10:30',
+  subject: 'Campagne de promotion : ouverture du serveur',
+  sender: 'Division des personnels enseignants',
+  paragraphs: ['La campagne de promotion est ouverte. Vous pouvez consulter les informations dans la rubrique Vos Services.']
+}, {
+  id: 'echelon',
+  date: '15/01/2025 14:05',
+  subject: 'Avancement d’échelon',
+  sender: 'Votre gestionnaire',
+  paragraphs: ['Votre avancement au sixième échelon est enregistré. Retrouvez le détail dans Votre Dossier, onglet Carrière.']
+}, {
+  id: 'rappel-cv',
+  date: '03/12/2024 18:22',
+  subject: 'Rappel - Pensez à compléter votre curriculum vitae avant la campagne de promotion',
+  sender: 'Division des personnels enseignants',
+  paragraphs: ['Pensez à vérifier vos diplômes, vos formations et vos activités dans Votre Curriculum Vitae.']
+}]
+type Mail = typeof inboxMessages[number]
+
+function replyRoute(id: string) {
+  return id === 'message' ? 'repondre' : 'repondre-' + id
+}
+
+function messageRows(paragraphs: string[]) {
+  return paragraphs.map(text => `<tr><td>${text}</td></tr><tr><td></td></tr>`).join('')
+}
+
+function messageBody(paragraphs: string[]) {
+  return `<table style="width: 95%; font-size: 13px; text-align: justify;" role="presentation">${messageRows(paragraphs)}</table>`
+}
+
+function mailDetail({ id, date, subject, sender, paragraphs }: Mail) {
   const field = (name: string, value: string) => `<tr><td class="infoMessages"><b>${name}&nbsp;: </b>${value}</td></tr>`
   return `<table width="650px" border="0" cellspacing="0" cellpadding="0" role="presentation"><form name="f_message"></form><tr>
-    ${mailbar(`<td align="right" nowrap>&nbsp; <a href="#ecrire">${picture('Répondre au message', 'g_repondre.gif')}</a>&nbsp;
+    ${mailbar(`<td align="right" nowrap>&nbsp; <a href="#${replyRoute(id)}">${picture('Répondre au message', 'g_repondre.gif')}</a>&nbsp;
       <a href="#courrier">${picture('Retour à la liste des messages', 'g_retour_l.gif')}</a>&nbsp;
       <a href="#imprimer">${picture('Imprimer le détail du message', 'g_imprimer.gif')}</a></td>`)}</tr>
     <tr><td colspan="3"><table width="100%" border="0" cellspacing="0" cellpadding="2" role="presentation">
       ${field('Date', date)}${field('Objet', subject)}${field('Theme', 'Carrière')}${field('Emetteur', sender)}${field('Récepteur(s)', 'Camille Martin')}
-      <tr><td><pre><table style="width: 95%; font-size: 13px; text-align: justify;" role="presentation">${paragraphs.map(text => `<tr><td>${text}</td></tr><tr><td></td></tr>`).join('')}</table></pre>
+      <tr><td><pre>${messageBody(paragraphs)}</pre>
         <font color="white">[0000000]</font></td></tr>
     </table></td></tr></table>`
 }
 
+function quote(date: string, subject: string, body: string) {
+  return `<table width="100%" border="0" cellspacing="0" cellpadding="2" role="presentation">
+    <tr><td class="infoMessages" colspan="2"><b>En réponse au message du :&nbsp;</b>${date}</td></tr>
+    <tr><td class="infoMessages" colspan="2"><b>Objet :&nbsp;</b>${subject}</td></tr>
+    <tr><td colspan="2"><pre>${body}</pre></td></tr>
+  </table>`
+}
+
+function composeMail(reply?: Mail) {
+  const toolbar = `<td class="sousMenuCourrier" nowrap><b>Choix du thème :&nbsp;</b>
+      ${reply ? '<b>Carrière</b>' : '<select name="codeThemeEnCours"><option>Carrière</option></select>'}</td>
+    <td nowrap><a href="#valider">${picture('Envoyer', 'e_envoyer.gif', 'Envoyer le message')}</a>&nbsp;
+      <a href="#courrier">${picture('Annuler', 'e_annuler.gif', 'Retour à la liste des messages')}</a></td>`
+  const body = reply?.id === 'adresse'
+    ? `<pre>${reply.paragraphs.join('\n')}</pre><br>${quote('01/10/2025 14:15', 'Changement d’adresse', 'Bonjour, pouvez-vous me confirmer la mise à jour de mon adresse ?')}`
+    : reply && messageBody(reply.paragraphs)
+  const fields = `<table width="${reply ? '100%' : '650'}" border="0" cellspacing="0" cellpadding="2" role="presentation">
+    <tr><td align="right" class="texteBold">Objet</td><td align="left"><input name="sujet" type="text" size="76" value="${reply ? 'RE : ' + reply.subject : ''}"></td></tr>
+    <tr><td colspan="2">&nbsp;</td></tr>
+    <tr><td align="right" class="texteBold">Message</td><td align="left"><textarea name="corps" rows="10" cols="57"></textarea></td></tr>
+    <tr><td colspan="2">&nbsp;</td></tr>
+    ${reply && body
+      ? `<tr><td colspan="2">${quote(reply.date, reply.subject, body)}</td></tr>
+      <tr><td colspan="2" bgcolor="#CCCCFF"><img alt="" src="${source('vide.gif')}" height="1"></td></tr>`
+      : ''}
+    <tr><td></td><td class="info" valign="bottom">Vous pouvez joindre des documents (taille max : 5,24 Mo):</td></tr>
+    <tr><td></td><td><input type="file" name="pieceJointe" size="45">
+      <input type="button" name="ajoutPj" value="Ajouter" title="Ajouter une pièce jointe au message"></td></tr>
+  </table>`
+  // A malformed hidden field on some V4 replies renders another copy of
+  // the HTML message before the toolbar. Exercise it with one synthetic mail.
+  const repeated = reply?.id === 'formation'
+    ? `<tr><td valign="top"><table width="100%" role="presentation">${messageRows(reply.paragraphs)}</table>"/&gt;</td></tr>`
+    : ''
+  const content = reply
+    ? `<table width="100%" border="0" cellspacing="0" cellpadding="0" role="presentation">
+        ${repeated}<tr>${mailbar(toolbar)}</tr><tr><td colspan="3">${fields}</td></tr>
+      </table>`
+    : `<table width="650" role="presentation"><tr>${toolbar}</tr></table>${fields}`
+  return `<form name="f_message">${content}<output></output></form>`
+}
+
+function archiveHeader(back: string) {
+  return `<table width="100%" role="presentation"><tr><td>${picture('Archives', 'archive.gif')}</td>
+      <td><font size="3">Archives de votre messagerie</font></td>
+      <td width="100%" align="right"><a href="#${back}">${picture('Retour à la liste des messages', 'g_retour_l.jpg')}</a></td></tr>
+    ${back === 'archives' ? '<tr><td colspan="3"><font size="2">Consultation d’un message archivé</font></td></tr>' : ''}</table>`
+}
+
+function archivedMail(training: boolean) {
+  const other = training ? 'archive-affectation' : 'archive-formation'
+  return `<table width="100%" role="presentation"><tr><td>
+    <table width="650" role="presentation"><tr>
+      <td>${picture('', 'o_bord_gauche.jpg')}</td>
+      <td width="100%">${archiveHeader('archives')}</td>
+      <td>${picture('', 'o_bord_droit.jpg')}</td>
+    </tr></table>
+    <table width="100%" role="presentation">
+      <tr><td class="infoMessages"><b>Date</b> ${training ? '30/09/2025' : '12/06/2026'}</td></tr>
+      <tr><td class="infoMessages"><b>Objet</b> ${training ? 'Stages prévus mais non affichés' : 'Affectation pour la rentrée'}</td></tr>
+      <tr><td class="infoMessages"><b>Thème</b> ${training ? 'Formation' : 'Carrière'}</td></tr>
+      <tr><td class="infoMessages"><b>Émetteur</b> Secrétariat</td></tr>
+      <tr><td class="infoMessages"><b>Récepteur</b> Camille Martin</td></tr>
+      <tr><td>Bonjour,<br><br>${training ? 'Le calendrier des stages est disponible.' : 'Votre affectation est disponible dans votre dossier.'}</td></tr>
+      <tr><td><hr></td></tr>
+      <tr><td><table width="60%" role="presentation"><tr>
+        <td></td><td><a href="#${other}">${picture('Message précédent', 'precedent.gif')}</a></td>
+        <td><a href="#imprimer">${picture('Imprimer le détail du message', 'imprimer.gif')}</a></td>
+        <td><a href="#${other}">${picture('Message suivant', 'suivant.gif')}</a></td>
+        <td><table width="100%" role="presentation">
+          <tr><td class="infoMessages" colspan="2"><b>Liste des fichiers</b></td><td class="infoMessages"><b>Taille</b></td></tr>
+          <tr><td colspan="3">${training ? 'Calendrier.pdf (démo)' : 'Aucune pièce jointe'}</td></tr>
+        </table></td>
+      </tr></table></td></tr>
+    </table></td></tr></table>`
+}
+
+// Keep authenticated applications and campaign documents local to the demo.
+const servicePages = new Map([
+  ['siam', ['SIAM', 'Demandes de mutation interacadémique et intra-académique.']],
+  ['mouvement-specifique', ['Mouvement spécifique', 'La note de campagne présente les postes spécifiques et le calendrier des candidatures.']],
+  ['siae', ['SIAE', 'Consultez le calendrier et les comptes rendus de vos rendez-vous de carrière.']],
+  ['guide-rendez-vous', ['Guide du rendez-vous de carrière', 'Le guide et la notice présentent la préparation du rendez-vous, les entretiens et le compte rendu.']],
+  ['siat2', ['SIAT2', 'Mouvement des enseignants du second degré vers les collectivités d’outre-mer.']],
+  ['concours', ['Devenir enseignant', 'Inscriptions et résultats des concours de recrutement du premier et du second degré.']],
+  ['siad', ['SIAD', 'Informations sur les démarches de détachement.']]
+])
+
+function services() {
+  const spacer = '<tr><td colspan="2">&nbsp;</td></tr>'
+  const row = (content: string, styled = true) => `${spacer}
+    <tr><td valign="top" width="30px"><img alt="" width="23" height="25" src="${source('fleche.jpg')}"></td>
+    <td valign="top"${styled ? ' class="service"' : ''}>${content}</td></tr>`
+  return `<table width="100%" border="0" cellspacing="5" cellpadding="0" role="presentation">
+    <tr><td colspan="2" class="service"><p>Plusieurs services internet peuvent vous être utiles pour gérer votre carrière.</p></td></tr>
+    ${row('Utilisez <a href="#siam">SIAM</a> pour déposer et suivre votre demande de mutation inter-académique ou intra-académique (personnels enseignants, d’éducation et psychologues du second degré).')}
+    ${row('Campagne mouvement spécifique 2026/2027.<br>Vous pouvez consulter une <a href="#mouvement-specifique">note d’information</a>.', false)}
+    ${row(`Le service des demandes de promotion de grade n’est pas encore ouvert
+      <br><b>OU</b><br>Vous ne remplissez pas les conditions pour participer aux campagnes d’avancement de cette année.
+      <br><i>– Hors-classe des professeurs agrégés, certifiés, d’éducation physique et sportive et de lycée professionnel.
+      <br>– Classe exceptionnelle des personnels enseignants et d’éducation.</i>`)}
+    ${row(`Le service des demandes de promotion de corps n’est pas encore ouvert
+      <br><b>OU</b><br>Vous ne remplissez pas les conditions pour participer à la campagne de promotion de corps par liste d’aptitude.
+      <br>Votre situation administrative ne permet pas de déposer une candidature pour cette campagne.
+      <br><br>Les conditions à vérifier figurent dans la note de service.
+      <br><i>– Corps d’appartenance<br>– Ancienneté et durée des services d’enseignement</i>`)}
+    ${row('<a href="#siae">Utilisez SIAE pour gérer vos rendez-vous de carrière</a>', false)}
+    <tr><td></td><td><a href="#guide-rendez-vous">Consulter le guide et la notice aux rendez-vous de carrière</a></td></tr>
+    ${row('<a href="#siat2">SIAT2 – Mouvement des enseignants du 2nd degré vers les COM</a>', false)}
+    ${row('Utilisez <a href="#concours">Devenir_enseignant</a> pour vous inscrire aux concours qui vous intéressent et consulter vos résultats (concours externes et internes, du premier et du second degré, du public et du privé).')}
+    ${row('Utilisez GAIA pour consulter le plan académique de formation et le calendrier des formations.<br>Ce site est accessible depuis le portail de votre académie.')}
+    ${row('Utilisez <a href="#siad">SIAD</a> pour vous informer sur le détachement.')}
+    ${spacer}
+  </table>`
+}
+
 const pages: Record<string, string> = {
-  accueil: `<table width="600" border="0" cellspacing="2" cellpadding="0" role="presentation">
+  'accueil': `<table width="600" border="0" cellspacing="2" cellpadding="0" role="presentation">
     ${sections.map(([, , copy]) => `<tr height="56px"><td valign="middle"><img alt="" src="${source('fleche.gif')}" width="35" height="37"></td><td valign="middle">${copy}</td></tr>`).join('')}
     </table>
     <form name="formmail">
@@ -74,36 +257,11 @@ const pages: Record<string, string> = {
         <a href="#valider"><img name="imgval" alt="Valider" src="${source('b_valider_of.gif')}"></a>
       </td></tr></table><output></output>
     </form>`,
-  message: mailDetail('12/06/2026 09:14', 'Affectation pour la rentrée 2026', 'Division des personnels enseignants', [
-    '<span style="color: red; font-weight: bold;">ATTENTION : ce message concerne exclusivement les personnels titulaires.</span>',
-    'Madame,',
-    'Votre affectation pour la rentrée 2026 est désormais consultable dans l’onglet <b>Affectations</b> de votre dossier.',
-    'Bien cordialement,',
-    'La division des personnels enseignants'
-  ]),
-  formation: mailDetail('04/06/2026 16:02', 'Réunion de préparation de la rentrée', 'Secrétariat du Collège des Alizés', [
-    'Madame,',
-    'La réunion de préparation de la rentrée aura lieu mercredi après-midi en salle des professeurs.',
-    'Le secrétariat'
-  ]),
-  ecrire: `<form name="f_message">
-    <table width="650" role="presentation"><tr>
-      <td class="sousMenuCourrier">Choix du thème <select name="codeThemeEnCours"><option>Carrière</option></select></td>
-      <td align="right" nowrap><a href="#valider">${picture('Envoyer', 'e_envoyer.gif', 'Envoyer le message')}</a>&nbsp;
-        <a href="#courrier">${picture('Annuler', 'e_annuler.gif', 'Retour à la liste des messages')}</a></td>
-    </tr></table>
-    <table width="650" role="presentation">
-      <tr><td align="right" class="texteBold">Objet</td><td align="left"><input name="sujet" type="text" size="76"></td></tr>
-      <tr><td colspan="2">&nbsp;</td></tr>
-      <tr><td align="right" class="texteBold">Message</td><td align="left"><textarea name="corps" rows="10" cols="57"></textarea></td></tr>
-      <tr><td colspan="2">&nbsp;</td></tr>
-      <tr><td></td><td class="info">Vous pouvez joindre des documents (taille max : 5,24 Mo) :</td></tr>
-      <tr><td></td><td><input type="file" name="pieceJointe"> <input type="button" name="ajoutPj" value="Ajouter"></td></tr>
-    </table><output></output></form>`,
-  archives: `<form name="f_message"></form>
-    <table width="100%" role="presentation"><tr><td>${picture('Archives', 'archive.gif')}</td>
-      <td><font size="3">Archives de votre messagerie</font></td>
-      <td width="100%" align="right"><a href="#courrier">${picture('Retour à la liste des messages', 'g_retour_l.gif')}</a></td></tr></table>
+  'ecrire': composeMail(),
+  'archive-affectation': archivedMail(false),
+  'archive-formation': archivedMail(true),
+  'archives': `<form name="f_message"></form>
+    ${archiveHeader('courrier')}
     <form name="f_message_critere">
       <b>Critères de recherche</b>
       <table class="stripe" role="presentation" width="100%">
@@ -124,40 +282,37 @@ const pages: Record<string, string> = {
         `<th scope="col">${title}
           ${index ? `<a href="#archives">${picture('ASC', 'tri_ASC_off.gif')}</a>` : picture('ASC', 'tri_ASC_on.gif')}
           <a href="#archives">${picture('DESC', 'tri_DESC_off.gif')}</a></th>`).join('')}<th></th></tr>
-      <tr><td></td><td><a href="#message">Affectation pour la rentrée</a></td><td>12/06/2026</td><td>Carrière</td>
-        <td>Secrétariat</td><td><a href="#message">${picture('Afficher les détails du message', 'loupe2.gif')}</a></td></tr>
-      <tr><td>${picture('Au moins une pièce est jointe au message', 'trombone.gif')}</td><td><a href="#message">Stages prévus mais non affichés</a></td>
-        <td>30/09/2025</td><td>Formation</td><td>Secrétariat</td><td><a href="#message">${picture('Afficher les détails du message', 'loupe2.gif')}</a></td></tr>
+      <tr><td></td><td><a href="#archive-affectation">Affectation pour la rentrée</a></td><td>12/06/2026</td><td>Carrière</td>
+        <td>Secrétariat</td><td><a href="#archive-affectation">${picture('Afficher les détails du message', 'loupe2.gif')}</a></td></tr>
+      <tr><td>${picture('Au moins une pièce est jointe au message', 'trombone.gif')}</td><td><a href="#archive-formation">Stages prévus mais non affichés</a></td>
+        <td>30/09/2025</td><td>Formation</td><td>Secrétariat</td><td><a href="#archive-formation">${picture('Afficher les détails du message', 'loupe2.gif')}</a></td></tr>
     </table></form>`,
-  services: `<p class="service">Services de gestion de votre carrière</p><table width="100%" cellspacing="5" cellpadding="0" role="presentation" class="corpsService">
-    <tr><td colspan="2">&nbsp;</td></tr>
-    <tr><td width="30"><img alt="" width="23" height="25" src="${source('fleche.jpg')}"></td><td><a href="#siam">SIAM</a> – Demandes de mutation</td></tr>
-    <tr><td></td><td><a href="#guides">Consulter le guide des mutations</a></td></tr>
-    <tr><td colspan="2">&nbsp;</td></tr>
-    <tr><td width="30"><img alt="" width="23" height="25" src="${source('fleche.jpg')}"></td><td><form><label for="promotion">Campagne de promotion</label>
-      <select name="promotion" id="promotion"><option>Hors classe</option><option>Classe exceptionnelle</option></select>
-      <input type="submit" value="OK"> <output></output></form></td></tr></table>`,
-  guides: '<p>Choisissez une rubrique pour retrouver les informations sur votre carrière.</p><a href="#aide">Aide à la navigation</a>',
-  siam: '<h2>SIAM</h2><p>Les demandes de mutation sont désactivées dans la démonstration.</p><a href="#services">Retour aux services</a>',
-  aide: '<h1>Aide</h1><p>Utilisez le logo I-Prof pour revenir à l’accueil.</p>',
-  quitter: '<h1>Fin de la démonstration</h1><a href="#accueil">Recommencer</a>'
+  'services': services(),
+  'guides': '<p>Choisissez une rubrique pour retrouver les informations sur votre carrière.</p><a href="#aide">Aide à la navigation</a>',
+  'aide': '<h1>Aide</h1><p>Utilisez le logo I-Prof pour revenir à l’accueil.</p>',
+  'quitter': `<h1 class="demo-finish">
+      <svg viewBox="0 0 196 80" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M5 60c21 9 56 1 57-15 1-13-22-9-18 5 5 20 44 14 65-10" stroke="currentColor" stroke-width="2.5" stroke-dasharray="5 6"/>
+        <g transform="translate(82 8) rotate(-5 42 32)" stroke="#292955" stroke-width="2.7">
+          <path d="M0 23 85 1 54 65 34 41 19 51 21 34Z" fill="#fff"/>
+          <path d="M21 34 85 1 31 40 19 51Z" fill="#bbb4ff"/>
+          <path d="M19 51 31 40 35 43Z" fill="#5146d9"/>
+        </g>
+        <path d="M166 42v14m-7-7h14m-95-37v8m-4-4h8" stroke="#ffba32" stroke-width="3.5"/>
+      </svg>Fin de la démonstration</h1>
+    <p>Vos saisies n’ont pas été enregistrées.</p>
+    <a class="demo-restart" href="#accueil">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/>
+      </svg>Recommencer</a>`
 }
-
-const inboxMessages = [
-  ['message', 'Affectation pour la rentrée 2026', '12/06/2026 09:14'],
-  ['formation', 'Réunion de préparation de la rentrée', '04/06/2026 16:02'],
-  ['message', 'RE : Changement d’adresse', '02/10/2025 08:47'],
-  ['message', 'Campagne de promotion : ouverture du serveur', '18/03/2025 10:30'],
-  ['message', 'Avancement d’échelon', '15/01/2025 14:05'],
-  ['message', 'Rappel - Pensez à compléter votre curriculum vitae avant la campag ... ', '03/12/2024 18:22']
-] as const
 
 function inbox(page: string) {
   const themes = ['Affectation', 'Autres thèmes', 'Carrière', 'Gestion collective', 'Tous']
   const rows = page === 'courrier'
-    ? inboxMessages.map(([href, subject, date], index) => {
+    ? inboxMessages.map(({ id, subject, date }, index) => {
         const style = index ? 'texte' : 'texteBold'
-        return `<tr bgcolor="${index % 2 ? '#F0F0FF' : '#FFFFFF'}" data-theme="Carrière"><td>&nbsp;</td><td align="left"><a href="#${href}" style="font-weight: normal; text-decoration: underline"><span class="${style}Souligne">${subject}</span></a></td><td class="${style}" align="right">${date}</td></tr>`
+        return `<tr bgcolor="${index % 2 ? '#F0F0FF' : '#FFFFFF'}" data-theme="Carrière"><td>&nbsp;</td><td align="left"><a href="#${id}" style="font-weight: normal; text-decoration: underline"><span class="${style}Souligne">${subject}</span></a></td><td class="${style}" align="right">${date}</td></tr>`
       }).join('')
     : '<tr><td colspan="3">Aucun message dans ce dossier.</td></tr>'
   return `<table border="0" cellspacing="0" cellpadding="0" role="presentation" width="650px"><form name="f_message"></form><tr>
@@ -171,8 +326,7 @@ function inbox(page: string) {
       ? `<tr><td colspan="3" bgcolor="#CCCCFF" class="infoMessages" nowrap>
       <table class="infoMessages" width="100%" bgcolor="#CCCCFF" border="0" cellspacing="0" cellpadding="2" role="presentation">
         <tr><td colspan="3"><b>Informations boite aux lettres :</b></td></tr>
-        <tr><td width="5%">&nbsp;</td><td width="25%"><b>Autres thèmes</b></td><td> : 2 messages non lus </td></tr>
-        <tr><td width="5%">&nbsp;</td><td width="25%"><b>Carrière</b></td><td> : 1 messages non lus </td></tr>
+        <tr><td width="5%">&nbsp;</td><td width="25%"><b>Carrière</b></td><td> : 1 message non lu </td></tr>
       </table>
     </td></tr>
     <tr><td colspan="3" bgcolor="#F0F0FF"><img alt="" src="${source('vide.gif')}" height="5"></td></tr>`
@@ -193,6 +347,14 @@ const dossierTabs = [
   ['rapports', 'Rapports inspection', 'Consultation_Rapports_Inspection'],
   ['droits', 'Nouveaux droits', 'Nouveaux_Droits']
 ] as const
+
+const dossierPages = new Map<string, [string, string]>([
+  ['carriere', ['carriere', 'Dossier_Carriere_CorpsGradeEch']],
+  ['positions', ['carriere', 'Dossier_Carriere_PositionConge']],
+  ['modalites', ['carriere', 'Dossier_Carriere_ModaliteService']],
+  ['notation', ['carriere', 'Dossier_Carriere_Notation']],
+  ['historiques', ['rapports', 'Anciens_Rapports_Inspection']]
+])
 
 const cvTabs = [
   ['diplomes', 'Titres et diplômes', 'Cv_Diplomes'],
@@ -405,7 +567,7 @@ function dossierActions(question = true) {
   </td></tr></table>`
 }
 
-function dossier(tab: string) {
+function dossier(tab: string, page: string) {
   function box(title: string, value: string) {
     return `<table width="100%" border="1" cellpadding="3">
       <tr><th bgcolor="#CCCCFF" height="20px">${title}</th></tr>
@@ -496,7 +658,21 @@ function dossier(tab: string) {
         ${seniority(true, '#CCCCFF', 'Ancienneté dans le corps&nbsp;professeur certifié', '7&nbsp;ans&nbsp;')}
         ${seniority(true, '#FFFFFF', 'Ancienneté dans le grade professeur certifié de classe normale', '7&nbsp;ans&nbsp;', true)}
       </table>${dossierActions()}`,
+    positions: `<div><table width="100%" role="presentation">
+      <tr><td width="1%"></td><td width="68%" bgcolor="#330099">Position</td><td bgcolor="#330099">Début</td><td bgcolor="#330099">Fin</td></tr>
+      <tr><td></td><td width="68%">En activité</td><td>01/09/2019</td><td></td></tr>
+    </table></div>${dossierActions()}`,
+    modalites: `<table width="100%" role="presentation">
+      <tr><td width="52%" bgcolor="#330099">Modalité de service</td><td width="16%" bgcolor="#330099">Quotité</td>
+        <td width="16%" bgcolor="#330099">Début</td><td width="16%" bgcolor="#330099">Fin</td></tr>
+      <tr><td width="52%">Temps plein</td><td width="16%">100 %</td><td width="16%">01/09/2019</td><td width="16%"></td></tr>
+    </table>${dossierActions()}`,
+    notation: `<table width="100%" role="presentation">
+      <tr><td class="cellule" colspan="3" bgcolor="#CFCFFF"><font><b>Notation administrative</b></font></td></tr>
+      <tr><td border="1" bgcolor="#330099">Année</td><td border="1" bgcolor="#330099">Échelon</td><td border="1" bgcolor="#330099">Note</td></tr>
+    </table>${dossierActions()}`,
     rapports: '<text><center><b>Ce service n’est pas activé.</b></center></text>',
+    historiques: '<h3>Anciens rapports d’inspection</h3><text><center><b>Aucun rapport à consulter.</b></center></text>',
     droits: `<table width="100%" bgcolor="#330099" role="presentation"><tr><td align="center"><b><font color="#FFFFFF">Bénéficiaires de l’obligation d’emploi</font></b></td></tr></table>
       <table width="100%" bgcolor="#FFFFFF" role="presentation">
         <tr><td width="10%"></td><td width="90%"> De nouveaux droits sont accordés à certains bénéficiaires de l’obligation d’emploi. <br>Pour disposer d’une information complète, consulter le <a href="#guides">guide I-Prof</a>
@@ -507,17 +683,21 @@ function dossier(tab: string) {
         <tr><td></td><td>Pour mettre à jour votre situation, cliquez sur ce lien : <a href="#aide"><img border="0" align="middle" alt="" src="${source('modifier.jpg')}"></a></td></tr>
       </table>`
   }
-  return tabs(dossierTabs, tab) + details[tab]
+  return tabs(dossierTabs, tab) + details[page]
 }
 
 export function fixture(page: string) {
   let active = page
   let code = page === 'accueil' ? 'Presentation' : ''
   let main = Object.hasOwn(pages, page) ? pages[page] : undefined
-  if (dossierTabs.some(([id]) => id === page)) {
+  const service = servicePages.get(page)
+  const mail = inboxMessages.find(({ id }) => id === page || replyRoute(id) === page)
+  const subpage = dossierPages.get(page)
+  const dossierTab = dossierTabs.find(([id]) => id === page)
+  if (subpage || dossierTab) {
     active = 'dossier'
-    code = page === 'carriere' ? 'Dossier_Carriere_CorpsGradeEch' : dossierTabs.find(([id]) => id === page)![2]
-    main = dossier(page)
+    code = subpage?.[1] ?? dossierTab![2]
+    main = dossier(subpage?.[0] ?? page, page)
   } else if (page === 'perspectives' || perspectiveTabs.some(([id]) => id === page)) {
     active = 'perspectives'
     code = perspectiveTabs.find(([id]) => id === page)?.[2] ?? 'Perspectives'
@@ -530,8 +710,12 @@ export function fixture(page: string) {
     const tab = editors.get(page)!
     code = cvTabs.find(([id]) => id === tab)![2] + '_MiseAJour.Nouveau'
     main = cvEditor(tab)
-  } else if (page === 'message' || page === 'formation') {
-    code = 'CourrierE_DetailMessage'
+  } else if (mail) {
+    const reply = page !== mail.id
+    code = reply ? 'CourrierE_RepondreMessage.repondre' : 'CourrierE_DetailMessage'
+    main = reply ? composeMail(mail) : mailDetail(mail)
+  } else if (page === 'archive-affectation' || page === 'archive-formation') {
+    code = 'CourrierE_ArchiveDetails.' + (page === 'archive-formation' ? 'suivant' : 'initialisation')
   } else if (page === 'ecrire' || page === 'archives') {
     code = page === 'ecrire' ? 'CourrierE_EmissionMessage' : 'CourrierE_Archive'
   } else if (page === 'courrier' || page === 'envoyes') {
@@ -540,8 +724,11 @@ export function fixture(page: string) {
     main = inbox(page)
   } else if (page === 'services') {
     code = 'Services'
-  } else if (page === 'siam') {
+  } else if (service) {
     active = 'services'
+    main = `<h2>${service[0]}</h2><p>${service[1]}</p>
+      <p>Cette démonstration ne se connecte pas au service académique.</p>
+      <a href="#services">Retour aux services</a>`
   }
   main ??= pages.accueil
   return `<table width="100%" role="presentation" cellspacing="0" cellpadding="0">
@@ -562,7 +749,10 @@ export function fixture(page: string) {
       <table class="bandeau" bgcolor="#6666ff" cellspacing="0" cellpadding="0" width="160px" role="presentation">
         ${sections.map(([key, label]) => {
           const file = 's_' + (key === 'courrier' ? 'CourrierE' : key)
-          const image = key === active ? picture(label, file + '_on.jpg', 'dossier') : `<a class="asection" href="#${key}">${picture(label, file + '_of.jpg')}</a>`
+          const target = key === 'guides'
+            ? 'href="https://www.education.gouv.fr/i-prof-l-assistant-carriere-12194" target="_blank" rel="noopener noreferrer"'
+            : `href="#${key}"`
+          const image = key === active ? picture(label, file + '_on.jpg', 'dossier') : `<a class="asection" ${target}>${picture(label, file + '_of.jpg')}</a>`
           return `<tr height="56px"><td align="center">${image}</td></tr>`
         }).join('')}
       </table><img src="${source('logoIprofV4.jpg')}" alt="" width="160" height="30">

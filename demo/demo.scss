@@ -3,10 +3,98 @@ html:not([data-bip]) {
   body { margin: 0; font: 16px 'Times New Roman', serif; background: white; }
   img, input[type=image] { vertical-align: middle; }
   form[name=bandeauTop] { margin: 0; }
+  // Tabs and controls for which we have only the resting artwork.
+  a:is(:hover, :focus-visible) > img:not([srcset], [src$='_a.gif' i]) { filter: brightness(1.16); }
+  .demo-menu {
+    width: 178px;
+    border: 1px solid;
+    border-color: #9c9cff #ffff33 #ffff33 #9c9cff;
+    background: #6363ff;
+    z-index: 21;
+    a { text-decoration: none; }
+    a > div {
+      padding: 3px;
+      font: 12px Verdana, Arial, Helvetica, sans-serif;
+      color: #fff;
+      background: #6363ff;
+    }
+    a:is(:hover, :focus-visible) > div { background: #fff; color: #6363ff; }
+    // The two-colour rule overlays the next item without adding height.
+    > div { position: relative; }
+    > div > div {
+      position: absolute;
+      width: 100%;
+      height: 1px;
+      border-top: 1px solid #ffff33;
+      background: #9c9cff;
+      pointer-events: none;
+    }
+  }
 
   // Keep the original fixed widths without pushing the demo controls off screen.
   @media (max-width: 1060px) {
     body > table:first-of-type { display: block; overflow-x: auto; }
+  }
+}
+
+.demo-menu { position: absolute; top: 0; left: 0; visibility: hidden; }
+
+// Keep the end of the tour inside the normal I-Prof layout in both modes.
+td:has(> .demo-finish) {
+  .demo-finish, p { text-align: center; }
+  .demo-finish { margin: 0; text-wrap: balance; }
+  p { margin: .55rem 0 1.4rem; }
+  svg { display: none; }
+  .demo-restart {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .55rem;
+    width: fit-content;
+    margin-inline: auto;
+    text-decoration: none;
+  }
+}
+
+html[data-bip] [data-bip-main]:has(> .demo-finish) {
+  vertical-align: middle;
+  padding-block: clamp(2rem, 5vw, 4rem) !important;
+  background:
+    linear-gradient(transparent, var(--bip-surface) 55%),
+    linear-gradient(90deg, var(--bip-grid) 1px, transparent 1px) center top / 24px 24px,
+    linear-gradient(var(--bip-grid) 1px, transparent 1px) center top / 24px 24px,
+    var(--bip-paper) !important;
+  > h1.demo-finish {
+    margin-bottom: 0;
+    text-align: center;
+    font-size: clamp(1.55rem, 3vw, 2rem) !important;
+    svg { display: block; width: 10rem; max-width: 90%; margin: 0 auto 1rem; color: var(--bip-accent); }
+  }
+  p { color: var(--bip-copy) !important; }
+  a.demo-restart {
+    background: var(--bip-primary);
+    color: var(--bip-on-primary) !important;
+    border-radius: var(--bip-radius);
+    padding: .65rem 1.15rem;
+    font-weight: 750;
+    svg { display: block; width: 1.15rem; height: 1.15rem; }
+    &:hover { background: var(--bip-primary-hover); }
+  }
+}
+
+html:not([data-bip]) td:has(> .demo-finish) {
+  padding: 3rem 1rem;
+  font: 13px Arial, sans-serif;
+  color: #000099;
+  .demo-finish { padding: .5rem; background: #ccf; font-size: 16px; }
+  p { margin-top: 1.25rem; }
+  .demo-restart {
+    border: 2px outset #9c9cff;
+    border-radius: 1rem;
+    padding: 5px 16px;
+    background: #339;
+    color: white;
+    &:hover { background: #000099; }
   }
 }
 
