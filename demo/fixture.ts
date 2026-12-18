@@ -11,21 +11,11 @@ const sections = [
 ] as const
 
 // Only static V4 artwork, embedded for offline use. The extension relies on
-// the original filenames, including those of the few missing states/icons.
-function svg(width: number, height: number, content: string) {
-  return 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">${content}</svg>`)
-}
-
+// the original filenames, including those of two images we do not have.
 const images: Record<string, string> = {
   ...graphics,
   'g_retour_l.jpg': graphics['g_retour_l.gif'],
-  's_guides_on.jpg': graphics['s_guides_of.jpg'],
-  'o_perspectives_cessation_a.gif': graphics['o_perspectives_cessation_i.gif'],
-  'loupe2.gif': svg(15, 15, '<path d="M9 9l5 5" stroke="navy" stroke-width="3"/><circle cx="6" cy="6" r="5" stroke="navy" fill="#ccf"/>'),
-  'trombone.gif': svg(15, 15, '<path d="M5 8l5-5q3-1 2 2l-7 7q-5 2-3-3l8-8" stroke="#555" fill="none"/>'),
-  'tri_asc_on.gif': svg(12, 12, '<path fill="navy" d="M1 10L6 2l5 8Z"/>'),
-  'tri_asc_off.gif': svg(12, 12, '<path fill="#888" d="M1 10L6 2l5 8Z"/>'),
-  'tri_desc_off.gif': svg(12, 12, '<path fill="#888" d="M1 2l5 8 5-8Z"/>')
+  's_guides_on.jpg': graphics['s_guides_of.jpg']
 }
 
 function source(file: string) {
@@ -177,8 +167,26 @@ function archiveHeader(back: string) {
     ${back === 'archives' ? '<tr><td colspan="3"><font size="2">Consultation d’un message archivé</font></td></tr>' : ''}</table>`
 }
 
-function archivedMail(training: boolean) {
-  const other = training ? 'archive-affectation' : 'archive-formation'
+const archivedMessages = [{
+  id: 'archive-affectation',
+  action: 'initialisation',
+  date: '12/06/2026',
+  subject: 'Affectation pour la rentrée',
+  theme: 'Carrière',
+  text: 'Votre affectation est disponible dans votre dossier.',
+  attachment: ''
+}, {
+  id: 'archive-formation',
+  action: 'suivant',
+  date: '30/09/2025',
+  subject: 'Stages prévus mais non affichés',
+  theme: 'Formation',
+  text: 'Le calendrier des stages est disponible.',
+  attachment: 'Calendrier.pdf (démo)'
+}]
+
+function archivedMail({ id, date, subject, theme, text, attachment }: typeof archivedMessages[number]) {
+  const other = archivedMessages.find(mail => mail.id !== id)!.id
   return `<table width="100%" role="presentation"><tr><td>
     <table width="650" role="presentation"><tr>
       <td>${picture('', 'o_bord_gauche.jpg')}</td>
@@ -186,12 +194,12 @@ function archivedMail(training: boolean) {
       <td>${picture('', 'o_bord_droit.jpg')}</td>
     </tr></table>
     <table width="100%" role="presentation">
-      <tr><td class="infoMessages"><b>Date</b> ${training ? '30/09/2025' : '12/06/2026'}</td></tr>
-      <tr><td class="infoMessages"><b>Objet</b> ${training ? 'Stages prévus mais non affichés' : 'Affectation pour la rentrée'}</td></tr>
-      <tr><td class="infoMessages"><b>Thème</b> ${training ? 'Formation' : 'Carrière'}</td></tr>
+      <tr><td class="infoMessages"><b>Date</b> ${date}</td></tr>
+      <tr><td class="infoMessages"><b>Objet</b> ${subject}</td></tr>
+      <tr><td class="infoMessages"><b>Thème</b> ${theme}</td></tr>
       <tr><td class="infoMessages"><b>Émetteur</b> Secrétariat</td></tr>
       <tr><td class="infoMessages"><b>Récepteur</b> Camille Martin</td></tr>
-      <tr><td>Bonjour,<br><br>${training ? 'Le calendrier des stages est disponible.' : 'Votre affectation est disponible dans votre dossier.'}</td></tr>
+      <tr><td>Bonjour,<br><br>${text}</td></tr>
       <tr><td><hr></td></tr>
       <tr><td><table width="60%" role="presentation"><tr>
         <td></td><td><a href="#${other}">${picture('Message précédent', 'precedent.gif')}</a></td>
@@ -199,7 +207,7 @@ function archivedMail(training: boolean) {
         <td><a href="#${other}">${picture('Message suivant', 'suivant.gif')}</a></td>
         <td><table width="100%" role="presentation">
           <tr><td class="infoMessages" colspan="2"><b>Liste des fichiers</b></td><td class="infoMessages"><b>Taille</b></td></tr>
-          <tr><td colspan="3">${training ? 'Calendrier.pdf (démo)' : 'Aucune pièce jointe'}</td></tr>
+          <tr><td colspan="3">${attachment || 'Aucune pièce jointe'}</td></tr>
         </table></td>
       </tr></table></td></tr>
     </table></td></tr></table>`
@@ -245,7 +253,7 @@ function services() {
 }
 
 const pages: Record<string, string> = {
-  'accueil': `<table width="600" border="0" cellspacing="2" cellpadding="0" role="presentation">
+  accueil: `<table width="600" border="0" cellspacing="2" cellpadding="0" role="presentation">
     ${sections.map(([, , copy]) => `<tr height="56px"><td valign="middle"><img alt="" src="${source('fleche.gif')}" width="35" height="37"></td><td valign="middle">${copy}</td></tr>`).join('')}
     </table>
     <form name="formmail">
@@ -257,10 +265,8 @@ const pages: Record<string, string> = {
         <a href="#valider"><img name="imgval" alt="Valider" src="${source('b_valider_of.gif')}"></a>
       </td></tr></table><output></output>
     </form>`,
-  'ecrire': composeMail(),
-  'archive-affectation': archivedMail(false),
-  'archive-formation': archivedMail(true),
-  'archives': `<form name="f_message"></form>
+  ecrire: composeMail(),
+  archives: `<form name="f_message"></form>
     ${archiveHeader('courrier')}
     <form name="f_message_critere">
       <b>Critères de recherche</b>
@@ -282,15 +288,13 @@ const pages: Record<string, string> = {
         `<th scope="col">${title}
           ${index ? `<a href="#archives">${picture('ASC', 'tri_ASC_off.gif')}</a>` : picture('ASC', 'tri_ASC_on.gif')}
           <a href="#archives">${picture('DESC', 'tri_DESC_off.gif')}</a></th>`).join('')}<th></th></tr>
-      <tr><td></td><td><a href="#archive-affectation">Affectation pour la rentrée</a></td><td>12/06/2026</td><td>Carrière</td>
-        <td>Secrétariat</td><td><a href="#archive-affectation">${picture('Afficher les détails du message', 'loupe2.gif')}</a></td></tr>
-      <tr><td>${picture('Au moins une pièce est jointe au message', 'trombone.gif')}</td><td><a href="#archive-formation">Stages prévus mais non affichés</a></td>
-        <td>30/09/2025</td><td>Formation</td><td>Secrétariat</td><td><a href="#archive-formation">${picture('Afficher les détails du message', 'loupe2.gif')}</a></td></tr>
+      ${archivedMessages.map(({ id, date, subject, theme, attachment }) => `<tr><td>${attachment && picture('Au moins une pièce est jointe au message', 'trombone.gif')}</td><td><a href="#${id}">${subject}</a></td>
+        <td>${date}</td><td>${theme}</td><td>Secrétariat</td><td><a href="#${id}">${picture('Afficher les détails du message', 'loupe2.gif')}</a></td></tr>`).join('')}
     </table></form>`,
-  'services': services(),
-  'guides': '<p>Choisissez une rubrique pour retrouver les informations sur votre carrière.</p><a href="#aide">Aide à la navigation</a>',
-  'aide': '<h1>Aide</h1><p>Utilisez le logo I-Prof pour revenir à l’accueil.</p>',
-  'quitter': `<h1 class="demo-finish">
+  services: services(),
+  guides: '<p>Choisissez une rubrique pour retrouver les informations sur votre carrière.</p><a href="#aide">Aide à la navigation</a>',
+  aide: '<h1>Aide</h1><p>Utilisez le logo I-Prof pour revenir à l’accueil.</p>',
+  quitter: `<h1 class="demo-finish">
       <svg viewBox="0 0 196 80" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M5 60c21 9 56 1 57-15 1-13-22-9-18 5 5 20 44 14 65-10" stroke="currentColor" stroke-width="2.5" stroke-dasharray="5 6"/>
         <g transform="translate(82 8) rotate(-5 42 32)" stroke="#292955" stroke-width="2.7">
@@ -692,6 +696,7 @@ export function fixture(page: string) {
   let main = Object.hasOwn(pages, page) ? pages[page] : undefined
   const service = servicePages.get(page)
   const mail = inboxMessages.find(({ id }) => id === page || replyRoute(id) === page)
+  const archived = archivedMessages.find(({ id }) => id === page)
   const subpage = dossierPages.get(page)
   const dossierTab = dossierTabs.find(([id]) => id === page)
   if (subpage || dossierTab) {
@@ -714,8 +719,9 @@ export function fixture(page: string) {
     const reply = page !== mail.id
     code = reply ? 'CourrierE_RepondreMessage.repondre' : 'CourrierE_DetailMessage'
     main = reply ? composeMail(mail) : mailDetail(mail)
-  } else if (page === 'archive-affectation' || page === 'archive-formation') {
-    code = 'CourrierE_ArchiveDetails.' + (page === 'archive-formation' ? 'suivant' : 'initialisation')
+  } else if (archived) {
+    code = 'CourrierE_ArchiveDetails.' + archived.action
+    main = archivedMail(archived)
   } else if (page === 'ecrire' || page === 'archives') {
     code = page === 'ecrire' ? 'CourrierE_EmissionMessage' : 'CourrierE_Archive'
   } else if (page === 'courrier' || page === 'envoyes') {

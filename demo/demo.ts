@@ -140,29 +140,29 @@ document.addEventListener('submit', (event) => {
   }
 })
 document.addEventListener('click', (event) => {
-  if (event.target instanceof HTMLInputElement && event.target.name === 'ajoutPj' && event.target.form) {
-    const form = event.target.form
-    const file = form.querySelector<HTMLInputElement>('input[name=pieceJointe]')?.files?.[0]
-    form.querySelector('output')!.textContent = file
+  const target = event.target as Element
+  if (target instanceof HTMLInputElement && target.name === 'ajoutPj') {
+    const file = target.form?.querySelector<HTMLInputElement>('input[name=pieceJointe]')?.files?.[0]
+    document.querySelector('output')!.textContent = file
       ? `Démo uniquement, fichier sélectionné « ${file.name} ». Aucun envoi.`
       : 'Choisissez un fichier à joindre.'
     return
   }
-  if (event.target instanceof Element && event.target.closest('a[href="#retirer"]')) {
-    event.preventDefault()
-    document.querySelector('output')!.textContent = 'Démo uniquement, aucune suppression.'
-    return
+  const link = target.closest('a')
+  switch (link?.getAttribute('href')) {
+    case '#retirer':
+      document.querySelector('output')!.textContent = 'Démo uniquement, aucune suppression.'
+      break
+    case '#imprimer':
+      window.print()
+      break
+    case '#valider':
+      link!.closest('form')?.requestSubmit()
+      break
+    default:
+      return
   }
-  if (event.target instanceof Element && event.target.closest('a[href="#imprimer"]')) {
-    event.preventDefault()
-    window.print()
-    return
-  }
-  const validate = event.target instanceof Element && event.target.closest('a[href="#valider"]')
-  if (validate) {
-    event.preventDefault()
-    validate.closest('form')?.requestSubmit()
-  }
+  event.preventDefault()
 })
 document.addEventListener('change', (event) => {
   if (event.target instanceof HTMLSelectElement && event.target.id === 'folder') {
