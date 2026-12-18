@@ -68,8 +68,8 @@ La [démo en ligne](https://hdelaunay.forge.apps.education.fr/better-iprof/) rep
 ### Depuis les magasins officiels
 
 - **Chrome, Brave et autres navigateurs compatibles** — Installez l’extension depuis le [Chrome Web Store](https://chromewebstore.google.com/detail/better-i-prof/hjbmjnabhbfohoopnkldbpadenhjedoa).
-- **Microsoft Edge** — Installez l’extension depuis [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/better-iprof/ddkcihacmlognehlcccpipifapcojfkl).
-- **Firefox** — Le module sera bientôt publié sur [Firefox Add-ons](https://addons.mozilla.org/fr/firefox/addon/better-i-prof/). Pour le moment, il faut l’installer depuis La Forge (section suivante).
+- **Microsoft Edge** — Installez l’extension depuis [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/ddkcihacmlognehlcccpipifapcojfkl).
+- **Firefox** — Le module sera bientôt publié sur [Firefox Add-ons](https://addons.mozilla.org/fr/firefox/addon/better-iprof/). Pour le moment, il faut l’installer depuis La Forge (section suivante).
 
 > [!NOTE]
 > L’habillage est actif par défaut. Pour le régler, ouvrez le menu **Extensions** (la pièce de puzzle à côté de la barre d’adresse) et sélectionnez **Better I-Prof**. Vous pouvez laisser l’icône dans ce menu ou l’épingler à la barre d’outils. Si l’extension signale qu’elle n’a pas accès à I-Prof, cliquez sur **Autoriser sur I-Prof**.
@@ -96,7 +96,7 @@ Pour essayer les derniers changements de la branche `main`, téléchargez les ar
  Voir la [politique de confidentialité](PRIVACY.md) du projet.
 - **Rien n’est remplacé, tout est habillé.** Les vrais liens, champs et boutons d’I-Prof restent en place. Une action faite avec Better I-Prof est donc une action réelle sur I-Prof.
 - **Périmètre restreint** : les chemins HTTPS `/iprof/*` des domaines académiques listés dans [le manifeste](extension/manifest.json). Les pages de connexion sont ignorées, et les applications ouvertes depuis I-Prof (SIAM, etc.) gardent leur apparence.
-- **Testé** sur la démo et sur des pages réelles de l’académie de Normandie, dans Chromium et Firefox. Les autres académies et certaines démarches en session authentifiée restent à vérifier.
+- **Testé** sur la démo et sur des pages réelles de l’académie de Normandie (uniquement pour le moment), dans Chromium et Firefox.
 
 Une rubrique s’affiche mal ? Désactivez **Habillage moderne** et [ouvrez un ticket](https://forge.apps.education.fr/hdelaunay/better-iprof/-/issues) en précisant la rubrique et le navigateur. N’y joignez ni informations personnelles, ni messages, ni adresse contenant des paramètres de session.
 
