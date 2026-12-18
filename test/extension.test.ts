@@ -72,6 +72,8 @@ test('all extensions and the offline demo include the project and font licenses'
 })
 
 async function audit(page: Page) {
+  // A theme change fades the backgrounds. Measure the final colours.
+  await page.evaluate(() => document.getAnimations().forEach(animation => animation.finish()))
   await page.evaluate(axe.source)
   const issues = await page.evaluate(async () => (await axe.run()).violations.map(issue => ({
     id: issue.id,
