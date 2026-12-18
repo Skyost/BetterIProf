@@ -31,7 +31,7 @@
       color: inherit !important;
     }
 
-    :is([color='#ff0000' i], [color='red' i]) {
+    :is([color='#ff0000' i], [color='red' i], span[style*='color: red' i]) {
       color: light-dark(#b61f32, #ff9a9e) !important;
     }
 

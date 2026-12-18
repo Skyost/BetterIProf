@@ -310,7 +310,6 @@
   [data-bip-main='cv'][data-bip-cv-editor] {
     table[bgcolor='#ccccff' i] { background: transparent !important; border: 0; padding: 0; }
     table[border='1'] > tbody > tr > td:has(> table) { padding: 0; }
-    tr[bgcolor='#0000aa' i] { background: transparent !important; }
     .bip-category { display: block !important; margin-bottom: .15rem; }
     :is(select, input, textarea) { box-sizing: border-box; max-width: 100%; }
     :is(select[name='categorie'], textarea, input[name='adresseUrl']) { width: 100%; min-width: 0; }

@@ -30,16 +30,15 @@ const detailTitles = new Map([
   ['courriere_archive', 'Archives du courrier']
 ])
 
-function pageTitle(footerText: string) {
+function pageTitle(pageCode: string) {
   if (window !== window.top) {
     return
   }
   const main = document.querySelector('[data-bip-main]')
-  const code = /\bCode\s+page\s*:\s*(\w+)/i.exec(footerText)?.[1] ?? ''
   const folder = main?.querySelector('[data-bip-mailbar] a[aria-current=page] .bip-tab')?.textContent
   // Use navigation labels only. Message subjects, names and form values
   // must not appear in the browser's tab strip or history.
-  const label = detailTitles.get(code.toLowerCase())
+  const label = detailTitles.get(pageCode)
     ?? (folder ? `Messages ${folder.toLowerCase()}` : undefined)
     ?? main?.querySelector('[data-bip-tabs] .bip-tab[aria-current]')?.textContent
     ?? (document.querySelector('.bip-banner') ? 'Accueil' : undefined)
@@ -229,8 +228,16 @@ function readDescription(arrow: Element) {
   }
 }
 
+interface MenuItem {
+  section: typeof sections[number]
+  span: HTMLElement
+  link: HTMLAnchorElement | null
+  row: HTMLTableRowElement
+  label: string
+}
+
 function mainMenu(table: HTMLTableElement, pageCode: string) {
-  const items = []
+  const items: MenuItem[] = []
   for (const image of table.querySelectorAll<HTMLImageElement>('img')) {
     // The active image has alt="dossier" even for the inbox, CV, etc.
     const active = /^s_([a-z]+)_on\./.exec(filename(image))?.[1]
@@ -270,8 +277,8 @@ function mainMenu(table: HTMLTableElement, pageCode: string) {
   }
   // On some detail pages even the current menu entry is a link, just like on Home.
   const editor = !!main.querySelector('form[name=formValider]')
-    && /\bCv_\w+_MiseAJour/i.test(pageCode)
-  const mail = /\bCourrierE(?:_\w+)?\b/i.test(pageCode)
+    && /^cv_\w+_miseajour/.test(pageCode)
+  const mail = /^courriere(_|$)/.test(pageCode)
   const parent = editor ? 'cv' : mail ? 'courrier' : undefined
   const current = items.find(item => !item.link) ?? items.find(item => item.section.id === parent)
   mark(side, 'side')
@@ -299,6 +306,11 @@ function mainMenu(table: HTMLTableElement, pageCode: string) {
     }
     return
   }
+  dashboard(table, layout, main, items)
+}
+
+// Turn the home page's menu into six cards.
+function dashboard(table: HTMLTableElement, layout: HTMLTableRowElement, main: HTMLTableCellElement, items: MenuItem[]) {
   // Help and sign-out can also have six links, but already have a page title.
   if (main.querySelector('h1') || new Set(items.map(item => item.section)).size !== sections.length || items.length !== sections.length) {
     return
@@ -359,25 +371,26 @@ function foldRepeatedMessage(main: HTMLElement) {
 }
 
 function mailbox(main: HTMLElement, pageCode: string) {
-  if (/\bCourrierE_DetailMessage\b/i.test(pageCode)) {
+  const reply = pageCode === 'courriere_repondremessage'
+  if (pageCode === 'courriere_detailmessage') {
     mark(main, 'message')
     const marker = main.querySelector('pre + font[color=white i]')
     if (marker && !marker.children.length && /^\[\d+\]$/.test(marker.textContent.trim())) {
       mark(marker, 'folded')
     }
-  } else if (/\bCourrierE_(EmissionMessage|RepondreMessage)\b/i.test(pageCode)) {
+  } else if (reply || pageCode === 'courriere_emissionmessage') {
     mark(main, 'compose')
     labelFields(main, { sujet: 'Objet', corps: 'Message', pieceJointe: 'Pièce jointe', codeThemeEnCours: 'Choix du thème' })
-    if (/\bCourrierE_RepondreMessage\b/i.test(pageCode)) {
+    if (reply) {
       foldRepeatedMessage(main)
       return 'Répondre à un message'
     }
     return 'Écrire un message'
-  } else if (/\bCourrierE_ArchiveDetails\b/i.test(pageCode)) {
+  } else if (pageCode === 'courriere_archivedetails') {
     mark(main, 'archives')
     mark(main, 'archive-detail')
     return 'Message archivé'
-  } else if (/\bCourrierE_Archive\b/i.test(pageCode)) {
+  } else if (pageCode === 'courriere_archive') {
     mark(main, 'archives')
     labelFields(main, {
       idTheme: 'Thème',
@@ -436,10 +449,11 @@ function archiveResults(main: HTMLElement) {
 
 function curriculum(main: HTMLElement, editing: boolean, pageCode: string) {
   if (editing) {
+    const diploma = pageCode.startsWith('cv_diplomes')
     mark(main, 'cv-editor')
     labelFields(main, {
       categorie: 'Catégorie',
-      code: /Cv_Distinctions/i.test(pageCode) ? 'Distinction honorifique' : '',
+      code: pageCode.startsWith('cv_distinctions') ? 'Distinction honorifique' : '',
       annee: 'Année',
       anneeDebut: 'Année de début',
       anneeFin: 'Année de fin',
@@ -447,7 +461,7 @@ function curriculum(main: HTMLElement, editing: boolean, pageCode: string) {
       resume: 'Résumé',
       adresseUrl: 'Adresse Internet',
       fileN: 'Document à joindre',
-      codeType: /Cv_Diplomes/i.test(pageCode) ? 'Type de diplôme' : 'Type de formation ou de compétence',
+      codeType: diploma ? 'Type de diplôme' : 'Type de formation ou de compétence',
       description: 'Description',
       organisme: 'Organisme',
       libelleLangue: 'Nom de la langue',
@@ -457,15 +471,15 @@ function curriculum(main: HTMLElement, editing: boolean, pageCode: string) {
     })
     main.querySelector('select[name=categorie]')?.before(addition('span', 'category', 'Catégorie'))
     // Fallbacks when the prompt cell is empty.
-    if (/Cv_Diplomes/i.test(pageCode)) {
+    if (diploma) {
       labelControl(main.querySelector('select'), 'Type de diplôme')
-    } else if (/Cv_ActivitesPerso/i.test(pageCode)) {
+    } else if (pageCode.startsWith('cv_activitesperso')) {
       labelControl(main.querySelector('textarea') ?? main.querySelector<HTMLInputElement>('input[type=text], input:not([type])'), 'Activité personnelle')
     }
     return
   }
 
-  if (/\bCv_Editer\b/i.test(pageCode)) {
+  if (pageCode === 'cv_editer') {
     // V4 inserts spacer rows and trailing cells containing only a non-breaking space.
     for (const cell of main.querySelectorAll('table[border="1"] tr > td.cellule:last-child:not([width])')) {
       if (!cell.children.length && !cell.textContent.trim()) {
@@ -981,13 +995,15 @@ export function enhance({ enabled, theme }: Preferences) {
     }
     header()
     const footerText = document.querySelector('body > table[bgcolor="#eeeeff" i]')?.textContent ?? ''
+    // "Code page : CourrierE_Archive. Version..." becomes "courriere_archive".
+    const pageCode = /\bCode\s+page\s*:\s*(\w+)/i.exec(footerText)?.[1]?.toLowerCase() ?? ''
     if (menu) {
-      mainMenu(menu, footerText)
+      mainMenu(menu, pageCode)
     } else {
       errorPage()
     }
     controls()
-    pageTitle(footerText)
+    pageTitle(pageCode)
     footer()
     root.dataset.bip = theme
     compactNavigation()
