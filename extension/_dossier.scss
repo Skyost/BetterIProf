@@ -165,6 +165,10 @@
         tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
         td { width: auto !important; padding: .35rem .5rem; }
         td[width='52%'] { grid-column: 1 / -1; }
+        @media (max-width: 24rem) {
+          tr { grid-template-columns: minmax(0, .8fr) repeat(2, minmax(0, 1fr)); }
+          td[width='16%'] { padding-inline: .15rem; font-size: var(--bip-text-xs) !important; }
+        }
         td[bgcolor='#330099' i] { border-radius: 0; }
         td[bgcolor='#330099' i]:first-child { border-radius: var(--bip-radius) var(--bip-radius) 0 0; }
         td[bgcolor='#330099' i]:nth-child(2) { border-bottom-left-radius: var(--bip-radius); }
@@ -299,6 +303,11 @@
       td[bgcolor='#330099' i] { padding-inline: .6rem; }
       td[width='2%'], td[width='3%'] { padding: 0; }
       td[align='right'] { padding-right: .35rem; }
+      // Leave room for the unbroken date, even with a desktop scrollbar.
+      td:not([align='right']) { overflow-wrap: anywhere; }
+      @media (max-width: 22rem) {
+        td[bgcolor='#330099' i] { padding-inline: .25rem; }
+      }
     }
   }
 }

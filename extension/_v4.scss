@@ -235,15 +235,6 @@
         .bip-button { width: 100%; justify-content: center; text-align: center; padding-inline: .8rem; }
       }
     }
-    td.infoMessages {
-      padding: .3rem 1rem;
-      border-radius: 0;
-      color: var(--bip-ink) !important;
-      font-size: var(--bip-text-md) !important;
-      > b { color: var(--bip-copy) !important; margin-right: .4rem; }
-    }
-    tr:first-child > td.infoMessages { border-radius: var(--bip-radius) var(--bip-radius) 0 0; padding-top: .9rem; }
-    tr:has(+ tr > td > pre) > td.infoMessages { border-radius: 0 0 var(--bip-radius) var(--bip-radius); padding-bottom: .9rem; }
     pre {
       margin: 1.25rem 0 0;
       color: var(--bip-ink) !important;
@@ -252,6 +243,18 @@
       td { line-height: 1.65 !important; }
       span[style*='color: red' i] { color: light-dark(#b61f32, #ff9a9e) !important; }
     }
+  }
+
+  :is([data-bip-message], [data-bip-archive-detail]) {
+    td.infoMessages {
+      padding: .3rem 1rem;
+      border-radius: 0;
+      color: var(--bip-ink) !important;
+      font-size: var(--bip-text-md) !important;
+      > b { color: var(--bip-copy) !important; margin-right: .4rem; }
+    }
+    tr:first-child > td.infoMessages { border-radius: var(--bip-radius) var(--bip-radius) 0 0; padding-top: .9rem; }
+    tr:has(+ tr > td:not(.infoMessages)) > td.infoMessages { border-radius: 0 0 var(--bip-radius) var(--bip-radius); padding-bottom: .9rem; }
   }
 
   td.infoMessages:has(> table.infoMessages) {
@@ -270,7 +273,7 @@
     }
   }
 
-  [data-bip-main]:not([data-bip-message]) td.infoMessages:has(> b:only-child) {
+  [data-bip-main]:not([data-bip-message], [data-bip-compose], [data-bip-archives]) td.infoMessages:has(> b:only-child) {
     background: transparent !important;
     color: var(--bip-ink) !important;
     padding: 1.15rem 0 .45rem;
@@ -289,10 +292,11 @@
     td:first-child:not(:has(*)) { width: .75rem; padding: 0; font-size: 0 !important; }
     td[align='right'] { white-space: nowrap; font-variant-numeric: tabular-nums; font-size: var(--bip-text-sm) !important; }
     tr + tr > td { border-top: 1px solid var(--bip-line); }
-    a { display: inline-block; padding-block: .2rem; text-decoration: none; }
+    // V4 underlines both the link (inline) and its child span.
+    a { display: inline-block; padding-block: .2rem; text-decoration-line: none !important; }
     a:has(.texteSouligne) { color: var(--bip-ink) !important; }
     a > :is(.texteSouligne, .texteBoldSouligne) { color: inherit !important; text-decoration: none; }
-    a:is(:hover, :focus-visible) { text-decoration: underline; }
+    a:is(:hover, :focus-visible) { text-decoration-line: underline !important; }
     tr:has(.texteBoldSouligne) > td:first-child:not(:has(*))::before {
       content: '';
       display: block;
@@ -324,7 +328,7 @@
     overflow: auto;
     left: var(--bip-left, 0) !important;
     top: var(--bip-top, 0) !important;
-    width: min(19rem, 100vw - 1rem) !important;
+    width: min(19rem, 100% - 1rem) !important;
     padding: .35rem;
     box-sizing: border-box;
     background: var(--bip-surface) !important;
@@ -333,7 +337,16 @@
     border-radius: var(--bip-radius);
 
     &[data-bip-popup='keyboard'] { visibility: visible !important; }
-    > a { display: block; border-radius: var(--bip-radius-sm); }
+    &[data-bip-popup='closed'] { visibility: hidden !important; }
+    // The portal's absolute, 178px-wide separators keep their old width.
+    > div > div:empty {
+      position: static !important;
+      width: auto !important;
+      height: 1px !important;
+      border: 0 !important;
+      background: var(--bip-line) !important;
+    }
+    > a { display: block; text-decoration: none; border-radius: var(--bip-radius-sm); }
     > a > div {
       box-sizing: border-box;
       width: auto !important;

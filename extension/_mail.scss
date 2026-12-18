@@ -6,7 +6,7 @@
     [data-bip-mailbar] td:has([data-bip-link]) > a:has(> .bip-button) {
       order: 1;
       margin-left: 1rem;
-      @media (max-width: 39rem) { margin-left: .25rem; flex-basis: 100%; }
+      @media (max-width: 39rem) { margin-left: .25rem; flex-basis: calc(100% - .5rem); }
     }
     img[src*='/trombone.gif' i] {
       @include base.symbol('M20 11 11 20a6 6 0 0 1-8-9l9-9a4 4 0 0 1 6 6L9 17a2 2 0 0 1-3-3l8-8');
@@ -23,6 +23,37 @@
   }
 
   [data-bip-compose] {
+    output { overflow-wrap: anywhere; }
+    // Drop the decorative edges without letting their 15/30px widths
+    // force the theme and actions into a narrow table column.
+    td:has(> img[data-bip-image][src*='/o_bord_' i]:only-child) { display: none; }
+    table:has(> tbody > tr > td.sousMenuCourrier) {
+      display: block;
+      height: auto;
+      > tbody { display: block; }
+    }
+    // Reply forms quote the previous message inside the two-column form.
+    td[colspan] > table:has(> tbody > tr > td.infoMessages) {
+      margin-block: .6rem;
+      overflow-wrap: anywhere;
+      td.infoMessages {
+        padding: .4rem .8rem;
+        border-radius: var(--bip-radius) var(--bip-radius) 0 0;
+        font-size: var(--bip-text-md) !important;
+        > b { color: var(--bip-copy) !important; }
+      }
+      tr + tr > td.infoMessages { padding-top: 0; border-radius: 0 0 var(--bip-radius) var(--bip-radius); }
+      pre {
+        margin: .75rem 0;
+        padding-left: .85rem;
+        border-left: .2rem solid var(--bip-line);
+        color: var(--bip-copy) !important;
+        overflow-wrap: anywhere;
+        pre { margin: 0; padding: 0; border: 0; }
+        table { text-align: left !important; }
+        span[style*='color: red' i] { color: light-dark(#b61f32, #ff9a9e) !important; }
+      }
+    }
     .sousMenuCourrier {
       background: transparent !important;
       color: var(--bip-copy) !important;
@@ -81,12 +112,18 @@
       td:has(> a > img[src*='/e_envoyer' i]) {
         display: flex;
         flex-wrap: wrap;
+        font-size: 0 !important;
         gap: .5rem;
       }
     }
   }
 
   [data-bip-archives] {
+    td:has(> img[data-bip-image][src*='/o_bord_' i]:only-child) { display: none; }
+    // The detail page adds a second, native table row under this flex header.
+    table:has(> tbody > tr > td > img[src*='/archive.gif' i]) {
+      &, > tbody, > tbody > tr + tr, > tbody > tr + tr > td { display: block; }
+    }
     tr:has(> td > img[src*='/archive.gif' i]) {
       display: flex;
       flex-wrap: wrap;
@@ -139,6 +176,25 @@
       td:first-child { font-weight: 650; }
       th { white-space: nowrap; }
       th:empty, td:has(> img:only-child) { width: 1.5rem; }
+    }
+
+    &[data-bip-archive-detail] {
+      overflow-wrap: anywhere;
+      // The final cell contains a separate list of attachments. Let it
+      // occupy a whole row without changing its links or tab order.
+      tr:has(> td > a > img:is([src*='/precedent.gif' i], [src*='/imprimer.gif' i], [src*='/suivant.gif' i])) {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: .5rem;
+        > td { width: auto; min-width: 0; padding: 0; }
+        > td:empty { display: none; }
+        > td:has(> table) { flex: 1 0 100%; }
+        @media (max-width: 39rem) {
+          > td:has(a) { flex-grow: 1; }
+          > td > a, .bip-button { width: 100%; justify-content: center; }
+        }
+      }
     }
 
     // Sorting is still available when a result becomes a vertical record.

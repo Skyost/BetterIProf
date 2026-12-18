@@ -25,6 +25,8 @@ const detailTitles = new Map([
   ['cv_editer', 'Éditer votre CV'],
   ['courriere_detailmessage', 'Lecture d’un message'],
   ['courriere_emissionmessage', 'Écrire un message'],
+  ['courriere_repondremessage', 'Répondre à un message'],
+  ['courriere_archivedetails', 'Message archivé'],
   ['courriere_archive', 'Archives du courrier']
 ])
 
@@ -153,7 +155,7 @@ function labelFields(main: HTMLElement, labels: Record<string, string>) {
 }
 
 // One primary action per group: printing, cancelling and going back stay secondary.
-const secondary = /^(imprimer|éditer|annuler|retour)\b/i
+const secondary = /^(imprimer|éditer|annuler|retour|précédent|suivant)\b/i
 
 function decorate(image: HTMLImageElement, label: string, style: string, glyph?: Icon) {
   const link = image.closest('a')
@@ -330,6 +332,32 @@ function mainMenu(table: HTMLTableElement, pageCode: string) {
   }
 }
 
+// On some replies V4 leaks a second copy of the message out of a hidden
+// field. Its table, followed by a stray "/>, takes up the first column
+// above the toolbar. Fold only a verified duplicate, never the form itself.
+function foldRepeatedMessage(main: HTMLElement) {
+  const fields = main.querySelector('textarea[name=corps]')?.closest('table')
+  const first = fields?.parentElement?.closest('table')?.rows[0]
+  const cell = first?.cells[0]
+  const copy = cell?.querySelector(':scope > table:only-child')
+  const quote = fields?.querySelector('td > pre > table:only-child')
+  if (!first || first.cells.length !== 1 || !cell || !copy || !quote
+    || !first.nextElementSibling?.querySelector('.sousMenuCourrier')
+    || cell.querySelector('input:not([type=hidden]), textarea, select, button, [onclick], [contenteditable]')) {
+    return
+  }
+  const residue = Array.from(cell.childNodes).filter(node => node.nodeType === Node.TEXT_NODE)
+    .map(node => node.textContent).join('').trim()
+  if (residue !== '"/>' || !quote.textContent.trim() || copy.textContent.trim() !== quote.textContent.trim()) {
+    return
+  }
+  const cells = Array.from(copy.querySelectorAll('td, th'))
+  const quoted = quote.querySelectorAll('td, th')
+  if (cells.length && cells.length === quoted.length && cells.every((td, i) => td.isEqualNode(quoted[i]!))) {
+    mark(first, 'folded')
+  }
+}
+
 function mailbox(main: HTMLElement, pageCode: string) {
   if (/\bCourrierE_DetailMessage\b/i.test(pageCode)) {
     mark(main, 'message')
@@ -337,10 +365,18 @@ function mailbox(main: HTMLElement, pageCode: string) {
     if (marker && !marker.children.length && /^\[\d+\]$/.test(marker.textContent.trim())) {
       mark(marker, 'folded')
     }
-  } else if (/\bCourrierE_EmissionMessage\b/i.test(pageCode)) {
+  } else if (/\bCourrierE_(EmissionMessage|RepondreMessage)\b/i.test(pageCode)) {
     mark(main, 'compose')
     labelFields(main, { sujet: 'Objet', corps: 'Message', pieceJointe: 'Pièce jointe', codeThemeEnCours: 'Choix du thème' })
+    if (/\bCourrierE_RepondreMessage\b/i.test(pageCode)) {
+      foldRepeatedMessage(main)
+      return 'Répondre à un message'
+    }
     return 'Écrire un message'
+  } else if (/\bCourrierE_ArchiveDetails\b/i.test(pageCode)) {
+    mark(main, 'archives')
+    mark(main, 'archive-detail')
+    return 'Message archivé'
   } else if (/\bCourrierE_Archive\b/i.test(pageCode)) {
     mark(main, 'archives')
     labelFields(main, {
@@ -583,6 +619,12 @@ const messageActions = new Map([
   ['g_imprimer.gif', 'Imprimer']
 ])
 
+const archiveActions = new Map([
+  ['precedent.gif', 'Précédent'],
+  ['imprimer.gif', 'Imprimer'],
+  ['suivant.gif', 'Suivant']
+])
+
 const serviceTitles: [RegExp, string][] = [
   [/\bSIAM\b|demande de mutation/i, 'Mutations'],
   [/mouvement spécifique/i, 'Mouvement spécifique'],
@@ -594,7 +636,7 @@ const serviceTitles: [RegExp, string][] = [
   [/\bSIAT2?\b/i, 'Affectations en outre-mer'],
   [/concours/i, 'Concours'],
   [/\bGAIA\b|plan académique de formation/i, 'Formation continue'],
-  [/\bSIAD\b/i, 'SIAD']
+  [/\bSIAD\b/i, 'Détachement']
 ]
 
 function serviceItem(image: HTMLImageElement) {
@@ -684,7 +726,7 @@ function compactNavigation() {
 // The dossier scripts position their menus at the old tab coordinates.
 // Keep the site's hover handlers and use the tab's actual box after reflow.
 function alignMenus() {
-  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-bip-tabs] a[onmouseover*="popup("]'))
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-bip-tabs] a:is([onmouseover*="popup("], [aria-controls^="menu"])'))
   const menus = Array.from(document.querySelectorAll<HTMLElement>('body > div[id^=menu]'))
     .filter(menu => /^menu\d+$/.test(menu.id) && menu.querySelector(':scope > a > div'))
   if (!links.length || links.length !== menus.length) {
@@ -711,7 +753,21 @@ function alignMenus() {
       menu.querySelector('a')?.focus()
     }
     trigger.addEventListener('click', open)
-    link.addEventListener('mouseenter', position, options)
+    if (link.getAttribute('href') === '#' && !link.hasAttribute('onclick')) {
+      // These two V4 links only open menus. Keep a real navigation URL intact.
+      link.addEventListener('click', (event) => {
+        event.preventDefault()
+        if (!event.detail || trigger.getClientRects().length || menu.dataset.bipPopup === 'closed') {
+          open()
+        }
+      }, options)
+    }
+    link.addEventListener('mouseenter', () => {
+      if (menu.dataset.bipPopup === 'closed') {
+        menu.dataset.bipPopup = ''
+      }
+      position()
+    }, options)
     link.addEventListener('keydown', (event) => {
       if (event.key === 'ArrowDown') {
         event.preventDefault()
@@ -724,11 +780,18 @@ function alignMenus() {
         trigger.ariaExpanded = 'false'
       }
     }, options)
-    menu.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape') {
+    // V4 keeps its inline visibility while the pointer is over the tab.
+    // Escape must also work if the user never moved focus into the menu.
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || getComputedStyle(menu).visibility !== 'visible') {
+        return
+      }
+      if (menu.contains(document.activeElement)) {
         const target = trigger.getClientRects().length ? trigger : link
         target.focus()
       }
+      menu.dataset.bipPopup = 'closed'
+      trigger.ariaExpanded = 'false'
     }, options)
     changes.push(() => {
       menu.style.removeProperty('--bip-left')
@@ -804,7 +867,12 @@ function dossierImage(image: HTMLImageElement, name: string) {
 function mailImage(image: HTMLImageElement, name: string, toolbar?: HTMLTableElement | null, folder?: string) {
   const action = mailActions.get(name)
   const messageAction = messageActions.get(name)
-  if (image.closest('[data-bip-compose] a') && /^e_(envoyer|annuler)\./.test(name)) {
+  const archiveAction = archiveActions.get(name)
+  if (archiveAction && image.closest('[data-bip-archive-detail] a')) {
+    decorate(image, archiveAction, 'button')
+  } else if (/^g_retour_l\.(gif|jpg)$/.test(name) && image.closest('[data-bip-archives] a')) {
+    decorate(image, image.closest('[data-bip-archive-detail]') ? 'Retour aux archives' : 'Retour à la liste', 'button')
+  } else if (image.closest('[data-bip-compose] a') && /^e_(envoyer|annuler)\./.test(name)) {
     decorate(image, name.startsWith('e_envoyer') ? 'Envoyer' : 'Annuler', 'button')
   } else if (messageAction && image.closest('[data-bip-message] a')) {
     decorate(image, messageAction, 'button')

@@ -527,12 +527,23 @@
     @include cv.pages;
 
     @media (prefers-reduced-motion: no-preference) {
-      [data-bip-link]:hover, a:hover .bip-utility { transition: background-color .15s, border-color .15s, box-shadow .15s; }
+      [data-bip-link], a > :is(.bip-utility, .bip-tab, .bip-button) {
+        transition: background-color .15s, border-color .15s, box-shadow .15s;
+      }
     }
 
     @media (hover: hover) {
-      [data-bip-link='section']:hover, a:hover :is(.bip-utility, .bip-tab) {
+      [data-bip-link='section']:hover, a:hover .bip-utility {
         background: var(--bip-wash);
+      }
+
+      // The resting tab already uses --bip-wash. Keep the current folder
+      // selected and make the other tabs visibly respond to the pointer.
+      a[data-bip-link='tab']:not([aria-current]):hover > .bip-tab:not([aria-current]),
+      a:hover .bip-button.bip-secondary,
+      input[type='file']:enabled:hover::file-selector-button {
+        background: color-mix(in srgb, var(--bip-accent) 12%, var(--bip-wash));
+        box-shadow: inset 0 -2px var(--bip-accent);
       }
 
       [data-bip-dashboard] [data-bip-link]:hover {
@@ -541,11 +552,9 @@
         box-shadow: 0 .32rem 1.4rem #312e7e12;
       }
 
-      a:hover .bip-button, :is(button, input[type='button'], input[type='submit']):enabled:hover {
+      a:hover .bip-button:not(.bip-secondary), :is(button, input[type='button'], input[type='submit']):enabled:hover {
         background: var(--bip-primary-hover);
       }
-
-      a:hover .bip-button.bip-secondary { background: var(--bip-paper); }
     }
 
     @media (max-width: 64rem) {
